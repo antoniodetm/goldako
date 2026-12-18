@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Caballos</title>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f1ea;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .nav-bar {
+            text-align: center;
+            margin-bottom: 25px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-link {
+            display: inline-block;
+            margin: 0 15px;
+            color: #555;
+            font-weight: bold;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .nav-link:hover {
+            background-color: #f0ede5;
+            color: #000;
+        }
+
+        .nav-active {
+            background-color: #8c7853;
+            color: white !important;
+        }
+
+        .container {
+            max-width: 650px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin: 0 auto 30px auto;
+        }
+
+        h2,
+        h3 {
+            color: #5c4033;
+            border-bottom: 2px solid #d4c5b9;
+            padding-bottom: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #8c7853;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #706042;
+        }
+
+        .btn-update {
+            background-color: #2980b9;
+        }
+
+        .btn-update:hover {
+            background-color: #1f618d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #5c4033;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 5px;
+        }
+
+        .actions-btn {
+            padding: 6px 10px;
+            font-size: 12px;
+            margin: 0;
+            width: auto;
+        }
+
+        .btn-edit {
+            background-color: #f39c12;
+        }
+
+        .btn-edit:hover {
+            background-color: #d68910;
+        }
+
+        .btn-delete {
+            background-color: #c0392b;
+        }
+
+        .btn-delete:hover {
+            background-color: #a33226;
+        }
+
+        .btn-seguimiento {
+            background-color: #3498db;
+        }
+
+        .btn-seguimiento:hover {
+            background-color: #2980b9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 10% auto;
+            padding: 25px;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            text-align: center;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .btn-alimentacion {
+            background-color: #27ae60;
+        }
+
+        .btn-alimentacion:hover {
+            background-color: #229954;
+        }
+
+        .btn-medicacion {
+            background-color: #e74c3c;
+        }
+
+        .btn-medicacion:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-herrajes {
+            background-color: #e67e22;
+        }
+
+        .btn-herrajes:hover {
+            background-color: #d35400;
+        }
+
+        .btn-agenda {
+            background-color: #8e44ad;
+        }
+
+        .btn-agenda:hover {
+            background-color: #7d3c98;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="nav-bar">
+        <a href="inicio.html" class="nav-link">🏠 Inicio</a>
+        <a href="asignaciones.html" class="nav-link">🔗 Asignaciones</a>
+        <a href="clases.html" class="nav-link">📅 Clases</a>
+        <a href="alumnos.html" class="nav-link">👤 Alumnos</a>
+        <a href="caballos.html" class="nav-link nav-active">🐴 Caballos</a>
+        <a href="profesores.html" class="nav-link">🎓 Profesores</a>
+        <a href="calendario.html" class="nav-link">🗓️ Calendario</a>
+        <a href="control_asistencia.html" class="nav-link">🛂 Control Asistencia</a>
+        <a href="bases.html" class="nav-link">🏆 Bases</a>
+    </div>
+
+    <div class="container">
+        <h2>🐴 Gestión de Caballos</h2>
+        <form id="caballoForm">
+            <input type="hidden" id="caballoId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nombreCaballo">Nombre:</label>
+                    <input type="text" id="nombreCaballo" required placeholder="Ej. Furia">
+                </div>
+                <div class="form-group">
+                    <label for="capa">Capa:</label>
+                    <input type="text" id="capa" required placeholder="Ej. Tordo">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="estado">Estado:</label>
+                    <select id="estado" required>
+                        <option value="Activo">Activo (Disponible)</option>
+                        <option value="Descanso">En descanso / Lesión</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="categoria">Categoría:</label>
+                    <select id="categoria" required>
+                        <option value="Particular">Particular</option>
+                        <option value="De tanda">De tanda</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" id="submitBtn">Registrar Caballo</button>
+        </form>
+    </div>
+
+    <div class="container" style="max-width: 800px;">
+        <h3>📋 Caballos de la Escuela</h3>
+        <table id="tablaCaballos">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Capa</th>
+                    <th>Estado</th>
+                    <th>Categoría</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Modal para Seguimiento del Caballo -->
+    <div id="modalSeguimientoCaballo" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarSeguimientoCaballo()">&times;</span>
+            <h3 style="margin-top:0; color:#3498db;">📊 Seguimiento de Trabajo del Caballo</h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+            <div id="seguimientoCaballoDetalles" style="text-align: left; max-height: 400px; overflow-y: auto;"></div>
+            <button onclick="cerrarSeguimientoCaballo()"
+                style="margin-top:20px; background-color:#7f8c8d;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Alimentación del Caballo -->
+    <div id="modalAlimentacion" class="modal">
+        <div class="modal-content" style="width: 800px; max-width: 95%;">
+            <span class="close" onclick="cerrarAlimentacion()">&times;</span>
+            <h3 style="margin-top:0; color:#27ae60;">🌾 Alimentación de <span id="nombreCaballoAlimentacion"></span>
+            </h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+
+            <!-- Formulario para añadir pauta -->
+            <form id="formAddAlimentacion" style="text-align: left;">
+                <input type="hidden" id="alimentacionCaballoId">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label for="pautaAlimentacion">Pauta / Alimento:</label>
+                        <input type="text" id="pautaAlimentacion" placeholder="Ej. Pienso de mantenimiento, Heno..."
+                            required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="fechaAlimentacion">Fecha:</label>
+                        <input type="date" id="fechaAlimentacion" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <button type="submit" style="margin-top: 25px; background-color: #27ae60;">Añadir</button>
+                    </div>
+                </div>
+            </form>
+            <div id="alimentacionCaballoDetalles"
+                style="text-align: left; max-height: 300px; overflow-y: auto; margin-top: 20px;"></div>
+            <button onclick="cerrarAlimentacion()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Medicación del Caballo -->
+    <div id="modalMedicacion" class="modal">
+        <div class="modal-content" style="width: 800px; max-width: 95%;">
+            <span class="close" onclick="cerrarMedicacion()">&times;</span>
+            <h3 style="margin-top:0; color:#e74c3c;">⚕️ Medicación de <span id="nombreCaballoMedicacion"></span></h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+
+            <!-- Formulario para añadir pauta -->
+            <form id="formAddMedicacion" style="text-align: left;">
+                <input type="hidden" id="medicacionCaballoId">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label for="pautaMedicacion">Medicamento / Tratamiento:</label>
+                        <input type="text" id="pautaMedicacion" placeholder="Ej. Antiinflamatorio, Venda de descanso..."
+                            required>
+                    </div>
+                    <div class="form-group" style="flex: 1;"><label for="fechaMedicacion">Fecha:</label><input
+                            type="date" id="fechaMedicacion" required></div>
+                    <div class="form-group" style="flex: 1;"><button type="submit"
+                            style="margin-top: 25px; background-color: #e74c3c;">Añadir</button></div>
+                </div>
+            </form>
+            <div id="medicacionCaballoDetalles"
+                style="text-align: left; max-height: 300px; overflow-y: auto; margin-top: 20px;"></div>
+            <button onclick="cerrarMedicacion()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Herrajes del Caballo -->
+    <div id="modalHerrajes" class="modal">
+        <div class="modal-content" style="width: 800px; max-width: 95%;">
+            <span class="close" onclick="cerrarHerrajes()">&times;</span>
+            <h3 style="margin-top:0; color:#e67e22;">🛠️ Herrajes de <span id="nombreCaballoHerrajes"></span></h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+
+            <!-- Formulario para añadir pauta -->
+            <form id="formAddHerraje" style="text-align: left;">
+                <input type="hidden" id="herrajeCaballoId">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label for="pautaHerraje">Servicio / Observación:</label>
+                        <input type="text" id="pautaHerraje"
+                            placeholder="Ej. Herraje completo, Recorte, Herradura perdida..." required>
+                    </div>
+                    <div class="form-group" style="flex: 1;"><label for="fechaHerraje">Fecha:</label><input type="date"
+                            id="fechaHerraje" required></div>
+                    <div class="form-group" style="flex: 1;"><button type="submit"
+                            style="margin-top: 25px; background-color: #e67e22;">Añadir</button></div>
+                </div>
+            </form>
+            <div id="herrajesCaballoDetalles"
+                style="text-align: left; max-height: 300px; overflow-y: auto; margin-top: 20px;"></div>
+            <button onclick="cerrarHerrajes()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Agenda del Caballo -->
+    <div id="modalAgenda" class="modal">
+        <div class="modal-content" style="width: 800px; max-width: 95%;">
+            <span class="close" onclick="cerrarAgenda()">&times;</span>
+            <h3 style="margin-top:0; color:#8e44ad;">🗓️ Agenda de <span id="nombreCaballoAgenda"></span></h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+
+            <!-- Formulario para añadir evento futuro -->
+            <form id="formAddAgenda" style="text-align: left; background: #f9f9f9; padding: 15px; border-radius: 5px;">
+                <h4 style="margin-top:0; color:#8e44ad;">Añadir Evento Futuro</h4>
+                <input type="hidden" id="agendaCaballoId">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;"><label for="fechaAgenda">Fecha:</label><input type="date"
+                            id="fechaAgenda" required></div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="tipoAgenda">Tipo:</label>
+                        <select id="tipoAgenda" required>
+                            <option value="Veterinario">Veterinario</option>
+                            <option value="Revisión">Revisión</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 2;"><label for="descripcionAgenda">Descripción:</label><input
+                            type="text" id="descripcionAgenda" placeholder="Ej. Vacuna anual, Revisión dental..."
+                            required></div>
+                    <div class="form-group" style="flex: 0.5;"><button type="submit"
+                            style="margin-top: 25px; background-color: #8e44ad;">+</button></div>
+                </div>
+            </form>
+
+            <div id="agendaCaballoDetalles"
+                style="text-align: left; max-height: 400px; overflow-y: auto; margin-top: 20px;"></div>
+            <button onclick="cerrarAgenda()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('caballoForm');
+        const tabla = document.getElementById('tablaCaballos').getElementsByTagName('tbody')[0];
+        const submitBtn = document.getElementById('submitBtn');
+        const caballoIdInput = document.getElementById('caballoId');
+
+        let ultimaDataCaballos = JSON.stringify([]);
+
+        window.onload = async function () {
+            await dataManager.initPromise;
+            console.log('DataManager inicializado:', dataManager.useFirebase ? 'Firebase' : 'localStorage');
+
+            await mostrarCaballos();
+
+            if (dataManager.useFirebase) {
+                dataManager.onSnapshot('caballosEscuela', async (data) => {
+                    const dataActual = JSON.stringify(data || []);
+                    if (dataActual !== ultimaDataCaballos) {
+                        ultimaDataCaballos = dataActual;
+                        await mostrarCaballos();
+                    }
+                });
+                // Escuchar cambios en asistencia para que el modal se actualice si está abierto
+                dataManager.onSnapshot('attendanceEscuela', () => { });
+                dataManager.onSnapshot('alimentacionCaballosEscuela', () => { });
+                dataManager.onSnapshot('medicacionCaballosEscuela', () => { });
+                dataManager.onSnapshot('herrajesCaballosEscuela', () => { });
+                dataManager.onSnapshot('agendaCaballosEscuela', () => { });
+            }
+        };
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = caballoIdInput.value;
+            const nombre = document.getElementById('nombreCaballo').value.trim();
+            const capa = document.getElementById('capa').value.trim();
+            const estado = document.getElementById('estado').value;
+            const categoria = document.getElementById('categoria').value;
+
+            let caballos = await dataManager.get('caballosEscuela') || [];
+
+            if (id) {
+                caballos = caballos.map(c => c.id === parseInt(id) ? { id: c.id, nombre, capa, estado, categoria } : c);
+
+                alert("¡Caballo actualizado!");
+            } else {
+                caballos.push({ id: Date.now(), nombre, capa, estado, categoria });
+                alert("¡Caballo registrado!");
+            }
+
+            await dataManager.set('caballosEscuela', caballos);
+            restablecerFormulario();
+            await mostrarCaballos();
+        });
+
+        async function mostrarCaballos() {
+            const caballos = await dataManager.get('caballosEscuela') || [];
+            tabla.innerHTML = '';
+            if (caballos.length === 0) {
+                tabla.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">No hay caballos.</td></tr>`;
+                return;
+            }
+            caballos.forEach(c => {
+                const fila = tabla.insertRow();
+                fila.innerHTML = `
+                <td><b>${c.nombre}</b></td><td>${c.capa}</td><td>${c.estado}</td><td>${c.categoria || 'De tanda'}</td>
+                <td class="actions-cell">
+                    <button class="actions-btn btn-agenda" onclick="verAgenda(${c.id})">Agenda</button>
+                    <button class="actions-btn btn-herrajes" onclick="verHerrajes(${c.id})">Herrajes</button>
+                    <button class="actions-btn btn-medicacion" onclick="verMedicacion(${c.id})">Medicación</button>
+                    <button class="actions-btn btn-alimentacion" onclick="verAlimentacion(${c.id})">Alimentación</button>
+                    <button class="actions-btn btn-seguimiento" onclick="verSeguimientoCaballo(${c.id})">Seguimiento</button>
+                    <button class="actions-btn btn-edit" onclick="cargarCaballoParaEditar(${c.id})">Editar</button>
+                    <button class="actions-btn btn-delete" onclick="eliminarCaballo(${c.id})">Eliminar</button>
+                </td>
+            `;
+            });
+        }
+
+        async function cargarCaballoParaEditar(id) {
+            const caballos = await dataManager.get('caballosEscuela') || [];
+            const c = caballos.find(item => item.id === id);
+            if (c) {
+                caballoIdInput.value = c.id;
+                document.getElementById('nombreCaballo').value = c.nombre;
+                document.getElementById('capa').value = c.capa;
+                document.getElementById('estado').value = c.estado;
+                document.getElementById('categoria').value = c.categoria || 'De tanda';
+                submitBtn.textContent = 'Actualizar Caballo';
+                submitBtn.classList.add('btn-update');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        async function eliminarCaballo(id) {
+            if (confirm('¿Borrar caballo?')) {
+                let caballos = await dataManager.get('caballosEscuela') || [];
+                caballos = caballos.filter(c => c.id !== id);
+                await dataManager.set('caballosEscuela', caballos);
+
+                if (caballoIdInput.value == id) restablecerFormulario();
+                await mostrarCaballos();
+            }
+        }
+
+        function restablecerFormulario() {
+            form.reset();
+            caballoIdInput.value = '';
+            submitBtn.textContent = 'Registrar Caballo';
+            submitBtn.classList.remove('btn-update');
+        }
+
+        async function verAlimentacion(id) {
+            const caballos = await dataManager.get('caballosEscuela') || [];
+            const caballo = caballos.find(c => c.id === id);
+            if (!caballo) return;
+
+            document.getElementById('nombreCaballoAlimentacion').textContent = caballo.nombre;
+            document.getElementById('alimentacionCaballoId').value = id;
+            document.getElementById('formAddAlimentacion').reset();
+            document.getElementById('fechaAlimentacion').value = new Date().toISOString().split('T')[0];
+
+            await mostrarPautasDeAlimentacion(id);
+            document.getElementById('modalAlimentacion').style.display = 'block';
+        }
+
+        function cerrarAlimentacion() {
+            document.getElementById('modalAlimentacion').style.display = 'none';
+        }
+
+        document.getElementById('formAddAlimentacion').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const caballoId = parseInt(document.getElementById('alimentacionCaballoId').value);
+            const pauta = document.getElementById('pautaAlimentacion').value.trim();
+            const fecha = document.getElementById('fechaAlimentacion').value;
+
+            if (!pauta || !fecha) {
+                alert('Por favor, completa la pauta y la fecha.');
+                return;
+            }
+
+            let pautas = await dataManager.get('alimentacionCaballosEscuela') || [];
+            pautas.push({ id: Date.now(), caballoId, pauta, fecha });
+            await dataManager.set('alimentacionCaballosEscuela', pautas);
+
+            document.getElementById('formAddAlimentacion').reset();
+            await mostrarPautasDeAlimentacion(caballoId);
+        });
+
+        async function mostrarPautasDeAlimentacion(caballoId) {
+            const pautas = await dataManager.get('alimentacionCaballosEscuela') || [];
+            const misPautas = pautas.filter(p => p.caballoId === caballoId).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            const tablaDiv = document.getElementById('alimentacionCaballoDetalles');
+
+            if (misPautas.length === 0) {
+                tablaDiv.innerHTML = `<p style="text-align:center; color:#888; font-style:italic;">Este caballo no tiene pautas de alimentación registradas.</p>`;
+                return;
+            }
+
+            let tablaHtml = `<table style="width:100%;"><thead><tr><th style="width:120px;">Fecha</th><th>Pauta / Alimento</th><th style="text-align:center; width:80px;">Acción</th></tr></thead><tbody>`;
+            misPautas.forEach(p => {
+                const fechaFormateada = new Date(p.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                tablaHtml += `<tr><td><b>${fechaFormateada}</b></td><td>${p.pauta}</td><td style="text-align:center;"><button class="actions-btn btn-delete" style="font-size:11px;" onclick="eliminarPauta(${p.id}, ${caballoId})">X</button></td></tr>`;
+            });
+            tablaHtml += `</tbody></table>`;
+            tablaDiv.innerHTML = tablaHtml;
+        }
+
+        async function eliminarPauta(pautaId, caballoId) {
+            let pautas = await dataManager.get('alimentacionCaballosEscuela') || [];
+            await dataManager.set('alimentacionCaballosEscuela', pautas.filter(p => p.id !== pautaId));
+            await mostrarPautasDeAlimentacion(caballoId);
+        }
+
+        async function verMedicacion(id) {
+            const caballos = await dataManager.get('caballosEscuela') || [];
+            const caballo = caballos.find(c => c.id === id);
+            if (!caballo) return;
+
+            document.getElementById('nombreCaballoMedicacion').textContent = caballo.nombre;
+            document.getElementById('medicacionCaballoId').value = id;
+            document.getElementById('formAddMedicacion').reset();
+            document.getElementById('fechaMedicacion').value = new Date().toISOString().split('T')[0];
+
+            await mostrarPautasDeMedicacion(id);
+            document.getElementById('modalMedicacion').style.display = 'block';
+        }
+
+        function cerrarMedicacion() {
+            document.getElementById('modalMedicacion').style.display = 'none';
+        }
+
+        document.getElementById('formAddMedicacion').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const caballoId = parseInt(document.getElementById('medicacionCaballoId').value);
+            const pauta = document.getElementById('pautaMedicacion').value.trim();
+            const fecha = document.getElementById('fechaMedicacion').value;
+
+            if (!pauta || !fecha) {
+                alert('Por favor, completa el tratamiento y la fecha.');
+                return;
+            }
+
+            let pautas = await dataManager.get('medicacionCaballosEscuela') || [];
+            pautas.push({ id: Date.now(), caballoId, pauta, fecha });
+            await dataManager.set('medicacionCaballosEscuela', pautas);
+
+            document.getElementById('formAddMedicacion').reset();
+            await mostrarPautasDeMedicacion(caballoId);
+        });
+
+        async function mostrarPautasDeMedicacion(caballoId) {
+            const pautas = await dataManager.get('medicacionCaballosEscuela') || [];
+            const misPautas = pautas.filter(p => p.caballoId === caballoId).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            const tablaDiv = document.getElementById('medicacionCaballoDetalles');
+
+            if (misPautas.length === 0) {
+                tablaDiv.innerHTML = `<p style="text-align:center; color:#888; font-style:italic;">Este caballo no tiene medicación registrada.</p>`;
+                return;
+            }
+
+            let tablaHtml = `<table style="width:100%;"><thead><tr><th style="width:120px;">Fecha</th><th>Medicamento / Tratamiento</th><th style="text-align:center; width:80px;">Acción</th></tr></thead><tbody>`;
+            misPautas.forEach(p => {
+                const fechaFormateada = new Date(p.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                tablaHtml += `<tr><td><b>${fechaFormateada}</b></td><td>${p.pauta}</td><td style="text-align:center;"><button class="actions-btn btn-delete" style="font-size:11px;" onclick="eliminarPautaMedicacion(${p.id}, ${caballoId})">X</button></td></tr>`;
+            });
+            tablaHtml += `</tbody></table>`;
+            tablaDiv.innerHTML = tablaHtml;
+        }
+
+        async function eliminarPautaMedicacion(pautaId, caballoId) {
+            let pautas = await dataManager.get('medicacionCaballosEscuela') || [];
+            await dataManager.set('medicacionCaballosEscuela', pautas.filter(p => p.id !== pautaId));
+            await mostrarPautasDeMedicacion(caballoId);
+        }
+
+        async function verHerrajes(id) {
+            const caballos = await dataManager.get('caballosEscuela') || [];
+            const caballo = caballos.find(c => c.id === id);
+            if (!caballo) return;
+
+            document.getElementById('nombreCaballoHerrajes').textContent = caballo.nombre;
+            document.getElementById('herrajeCaballoId').value = id;
+            document.getElementById('formAddHerraje').reset();
+            document.getElementById('fechaHerraje').value = new Date().toISOString().split('T')[0];
+
+            await mostrarPautasDeHerrajes(id);
+            document.getElementById('modalHerrajes').style.display = 'block';
+        }
+
+        function cerrarHerrajes() {
+            document.getElementById('modalHerrajes').style.display = 'none';
+        }
+
+        document.getElementById('formAddHerraje').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const caballoId = parseInt(document.getElementById('herrajeCaballoId').value);
+            const pauta = document.getElementById('pautaHerraje').value.trim();
+            const fecha = document.getElementById('fechaHerraje').value;
+
+            if (!pauta || !fecha) {
+                alert('Por favor, completa el servicio y la fecha.');
+                return;
+            }
+
+            let pautas = await dataManager.get('herrajesCaballosEscuela') || [];
+            pautas.push({ id: Date.now(), caballoId, pauta, fecha });
+            await dataManager.set('herrajesCaballosEscuela', pautas);
+
+            document.getElementById('formAddHerraje').reset();
+            await mostrarPautasDeHerrajes(caballoId);
+        });
+
+        async function mostrarPautasDeHerrajes(caballoId) {
+            const pautas = await dataManager.get('herrajesCaballosEscuela') || [];
+            const misPautas = pautas.filter(p => p.caballoId === caballoId).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            const tablaDiv = document.getElementById('herrajesCaballoDetalles');
+
+            if (misPautas.length === 0) {
+                tablaDiv.innerHTML = `<p style="text-align:center; color:#888; font-style:italic;">Este caballo no tiene registros de herrajes.</p>`;
+                return;
+            }
+
+            let tablaHtml = `<table style="width:100%;"><thead><tr><th style="width:120px;">Fecha</th><th>Servicio / Observación</th><th style="text-align:center; width:80px;">Acción</th></tr></thead><tbody>`;
+            misPautas.forEach(p => {
+                const fechaFormateada = new Date(p.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                tablaHtml += `<tr><td><b>${fechaFormateada}</b></td><td>${p.pauta}</td><td style="text-align:center;"><button class="actions-btn btn-delete" style="font-size:11px;" onclick="eliminarPautaHerraje(${p.id}, ${caballoId})">X</button></td></tr>`;
+            });
+            tablaHtml += `</tbody></table>`;
+            tablaDiv.innerHTML = tablaHtml;
+        }
+
+        async function eliminarPautaHerraje(pautaId, caballoId) {
+            let pautas = await dataManager.get('herrajesCaballosEscuela') || [];
+            await dataManager.set('herrajesCaballosEscuela', pautas.filter(p => p.id !== pautaId));
+            await mostrarPautasDeHerrajes(caballoId);
+        }
+
+        async function verAgenda(id) {
+            const caballos = await dataManager.get('caballosEscuela') || [];
+            const caballo = caballos.find(c => c.id === id);
+            if (!caballo) return;
+
+            document.getElementById('nombreCaballoAgenda').textContent = caballo.nombre;
+            document.getElementById('agendaCaballoId').value = id;
+            document.getElementById('formAddAgenda').reset();
+            document.getElementById('fechaAgenda').value = new Date().toISOString().split('T')[0];
+
+            await mostrarAgendaCaballo(id, caballo.nombre);
+            document.getElementById('modalAgenda').style.display = 'block';
+        }
+
+        function cerrarAgenda() {
+            document.getElementById('modalAgenda').style.display = 'none';
+        }
+
+        document.getElementById('formAddAgenda').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const caballoId = parseInt(document.getElementById('agendaCaballoId').value);
+            const caballo = (await dataManager.get('caballosEscuela')).find(c => c.id === caballoId);
+            const fecha = document.getElementById('fechaAgenda').value;
+            const tipo = document.getElementById('tipoAgenda').value;
+            const descripcion = document.getElementById('descripcionAgenda').value.trim();
+
+            if (!fecha || !tipo || !descripcion) {
+                alert('Por favor, completa todos los campos del evento.');
+                return;
+            }
+
+            const nuevoEvento = { id: Date.now(), caballoId, fecha, tipo, descripcion };
+            await dataManager.add('agendaCaballosEscuela', nuevoEvento);
+
+            document.getElementById('formAddAgenda').reset();
+            document.getElementById('fechaAgenda').value = new Date().toISOString().split('T')[0];
+            await mostrarAgendaCaballo(caballoId, caballo.nombre);
+        });
+
+        async function mostrarAgendaCaballo(caballoId, caballoNombre) {
+            const [asistencias, alimentacion, medicacion, herrajes, agenda] = await Promise.all([
+                dataManager.get('attendanceEscuela'),
+                dataManager.get('alimentacionCaballosEscuela'),
+                dataManager.get('medicacionCaballosEscuela'),
+                dataManager.get('herrajesCaballosEscuela'),
+                dataManager.get('agendaCaballosEscuela')
+            ]);
+
+            let todosLosEventos = [];
+            asistencias.filter(e => e.caballo === caballoNombre).forEach(e => todosLosEventos.push({ fecha: e.fechaClase, tipo: 'Trabajo', desc: `Clase con ${e.alumno}`, icono: '🐴' }));
+            alimentacion.filter(e => e.caballoId === caballoId).forEach(e => todosLosEventos.push({ fecha: e.fecha, tipo: 'Alimentación', desc: e.pauta, icono: '🌾' }));
+            medicacion.filter(e => e.caballoId === caballoId).forEach(e => todosLosEventos.push({ fecha: e.fecha, tipo: 'Medicación', desc: e.pauta, icono: '⚕️' }));
+            herrajes.filter(e => e.caballoId === caballoId).forEach(e => todosLosEventos.push({ fecha: e.fecha, tipo: 'Herrajes', desc: e.pauta, icono: '🛠️' }));
+            agenda.filter(e => e.caballoId === caballoId).forEach(e => todosLosEventos.push({ id: e.id, fecha: e.fecha, tipo: e.tipo, desc: e.descripcion, icono: '🗓️', esAgenda: true }));
+
+            todosLosEventos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+            const detallesDiv = document.getElementById('agendaCaballoDetalles');
+            if (todosLosEventos.length === 0) {
+                detallesDiv.innerHTML = `<p style="text-align:center; color:#888; font-style:italic;">Este caballo no tiene eventos en su agenda.</p>`;
+                return;
+            }
+
+            let html = `<table style="width:100%; font-size:0.9em;"><thead><tr><th style="width:120px;">Fecha</th><th style="width:120px;">Tipo</th><th>Descripción</th><th style="width:50px;"></th></tr></thead><tbody>`;
+            todosLosEventos.forEach(e => {
+                const fechaFormateada = new Date(e.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                const esFuturo = new Date(e.fecha) >= new Date(new Date().toDateString());
+                const estiloFila = esFuturo ? 'font-weight:bold; background-color: #fdf9e7;' : '';
+
+                html += `<tr style="${estiloFila}">
+                    <td>${fechaFormateada}</td>
+                    <td>${e.icono} ${e.tipo}</td>
+                    <td>${e.desc}</td>
+                    <td style="text-align:center;">
+                        ${e.esAgenda ? `<button class="actions-btn btn-delete" style="font-size:10px;" onclick="eliminarEventoAgenda(${e.id}, ${caballoId})">X</button>` : ''}
+                    </td>
+                </tr>`;
+            });
+            html += `</tbody></table>`;
+            detallesDiv.innerHTML = html;
+        }
+
+        async function eliminarEventoAgenda(eventoId, caballoId) {
+            await dataManager.delete('agendaCaballosEscuela', eventoId);
+
+            const caballo = (await dataManager.get('caballosEscuela')).find(c => c.id === caballoId);
+            await mostrarAgendaCaballo(caballoId, caballo.nombre);
+        }
+
+        async function verSeguimientoCaballo(id) {
+            const caballos = await dataManager.get('caballosEscuela') || [];
+            const caballo = caballos.find(c => c.id === id);
+            if (!caballo) return;
+
+            const asistencias = await dataManager.get('attendanceEscuela') || [];
+            const misAsistencias = asistencias
+                .filter(att => att.caballo === caballo.nombre)
+                .sort((a, b) => new Date(b.fechaClase) - new Date(a.fechaClase));
+
+            let html = `<p><strong>Caballo:</strong> ${caballo.nombre}</p>`;
+            html += `<hr style="border:0; border-top:1px solid #eee; margin:15px 0;">`;
+
+            html += `<h4 style="color:#3498db; margin-top: 0; margin-bottom: 10px;">🐴 Clases Realizadas (${misAsistencias.length})</h4>`;
+
+            if (misAsistencias.length > 0) {
+                html += `<div style="font-size: 0.9em;">`;
+                misAsistencias.forEach(att => {
+                    const fechaFormateada = new Date(att.fechaClase + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+                    html += `<div style="background:#f0f5fa; padding:5px 8px; margin-bottom:4px; border-radius:3px;">
+                        <b>${fechaFormateada}</b> - Clase de ${att.tipoClase || 'N/A'} con ${att.alumno || 'N/A'}
+                    </div>`;
+                });
+                html += `</div>`;
+            } else {
+                html += `<p style="color:#888; font-style:italic; text-align:center;">Este caballo no tiene registros de trabajo.</p>`;
+            }
+
+            document.getElementById('seguimientoCaballoDetalles').innerHTML = html;
+            document.getElementById('modalSeguimientoCaballo').style.display = 'block';
+        }
+
+        function cerrarSeguimientoCaballo() {
+            document.getElementById('modalSeguimientoCaballo').style.display = 'none';
+        }
+    </script>
+
+    <!-- Scripts de Firebase -->
+    <script src="data-manager.js?v=1.5"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - Niveles y Bonos (Bases)</title>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+    <script src="data-manager.js?v=1.5"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f1ea;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .nav-bar {
+            text-align: center;
+            margin-bottom: 25px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-link {
+            display: inline-block;
+            margin: 0 15px;
+            color: #555;
+            font-weight: bold;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .nav-link:hover {
+            background-color: #f0ede5;
+            color: #000;
+        }
+
+        .nav-active {
+            background-color: #4a3728;
+            color: white !important;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 20px auto;
+        }
+
+        .container {
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            min-width: 0;
+        }
+
+        h2,
+        h3 {
+            color: #d35400;
+            border-bottom: 2px solid #d4c5b9;
+            padding-bottom: 8px;
+            margin-top: 0;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #d35400;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #ba4a00;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            table-layout: auto;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            font-size: 0.85em;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+
+        th {
+            background-color: #d35400;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .btn-delete {
+            background-color: #c0392b;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            width: auto;
+            margin-top: 0;
+        }
+
+        .btn-delete:hover {
+            background-color: #a33226;
+        }
+
+        .no-records {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .table-responsive {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group {
+                flex: 1 1 100% !important;
+            }
+
+            .nav-link {
+                margin: 5px;
+                padding: 8px 12px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="nav-bar">
+        <a href="inicio.html" class="nav-link">🏠 Inicio</a>
+        <a href="asignaciones.html" class="nav-link">🔗 Asignaciones</a>
+        <a href="clases.html" class="nav-link">📅 Clases</a>
+        <a href="alumnos.html" class="nav-link">👤 Alumnos</a>
+        <a href="caballos.html" class="nav-link">🐴 Caballos</a>
+        <a href="profesores.html" class="nav-link">🎓 Profesores</a>
+        <a href="calendario.html" class="nav-link">🗓️ Calendario</a>
+        <a href="control_asistencia.html" class="nav-link">🛂 Control Asistencia</a>
+        <a href="bases.html" class="nav-link nav-active">🏆 Bases</a>
+        <!-- El enlace a Finanzas se ha eliminado para mantenerlo privado -->
+    </div>
+
+    <div class="main-layout">
+
+        <input type="hidden" id="productoId">
+        <!-- COLUMNA 1: NIVELES DE ALUMNOS -->
+        <div class="container">
+            <h2>👤 Niveles de Clase</h2>
+            <form id="nivelForm">
+                <div class="form-group">
+                    <label for="nombreNivel">Nuevo Nivel de Clase:</label>
+                    <input type="text" id="nombreNivel" required placeholder="Ej. Iniciación, Intermedio...">
+                </div>
+                <button type="submit">Añadir Nivel</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaNiveles">
+                    <thead>
+                        <tr>
+                            <th>Nivel</th>
+                            <th style="text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COLUMNA 2: TIPOS DE CLASE (PARA ASISTENCIA) -->
+        <div class="container" style="border-top: 5px solid #2980b9;">
+            <h2 style="color: #2980b9; border-bottom: 2px solid #a9cce3;">📝 Tipos de Clase (Asistencia)</h2>
+            <form id="tipoClaseForm">
+                <div class="form-group">
+                    <label for="nombreTipoClase">Nuevo Tipo de Clase:</label>
+                    <input type="text" id="nombreTipoClase" required placeholder="Ej. Tanda, Particular, Ruta...">
+                </div>
+                <button type="submit" style="background-color: #2980b9;">Añadir Tipo</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaTiposClase">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #2980b9;">Tipo de Clase</th>
+                            <th style="text-align: center; background-color: #2980b9;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COLUMNA 3: BONOS -->
+        <div class="container" style="border-top: 5px solid #27ae60;">
+            <h2 style="color: #27ae60; border-bottom: 2px solid #a2e8c4;">🎟️ Bonos de Clases</h2>
+            <!-- Sub-sección de Bonos -->
+            <h3 style="color: #2c3e50; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-top: 20px;">Bonos</h3>
+            <form id="formBono">
+                <input type="hidden" id="bonoId">
+                <div class="form-group">
+                    <label for="nombreBono">Nombre del Bono:</label>
+                    <input type="text" id="nombreBono" required placeholder="Debe empezar con 'Bono...'">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precioBono">Precio (€):</label>
+                        <input type="number" id="precioBono" required min="0" step="0.01" placeholder="Ej. 150">
+                    </div>
+                    <div class="form-group">
+                        <label for="numClasesBono">Nº de Clases:</label>
+                        <input type="number" id="numClasesBono" required min="1" placeholder="Ej. 10">
+                    </div>
+                </div>
+                <p style="font-size: 0.8em; color: #666; text-align: center; margin-top: -5px; margin-bottom: 15px;">
+                    <em>Nota: Los bonos tienen validez dentro del mes natural de su compra.</em>
+                </p>
+                <button type="submit" id="btnSubmitBono" style="background-color: #27ae60;">Añadir Bono</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaBonos">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #27ae60;">Producto/Servicio</th>
+                            <th style="background-color: #27ae60; text-align: center;">Clases</th>
+                            <th style="background-color: #27ae60; text-align: right;">Precio (€)</th>
+                            <th style="text-align: center; background-color: #27ae60;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COLUMNA 4: CLASES Y PAGOS MENSUALES -->
+        <div class="container" style="border-top: 5px solid #3498db;">
+            <h2 style="color: #3498db; border-bottom: 2px solid #aed6f1;">💳 Clases</h2>
+
+            <!-- Sub-sección de Clases y Pagos Mensuales -->
+            <h3 style="color: #2c3e50; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-top: 30px;">Clases
+            </h3>
+            <form id="formClase">
+                <input type="hidden" id="servicioId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombreClase">Nombre del Servicio:</label>
+                        <input type="text" id="nombreClase" required placeholder="Ej. Clase Suelta, Mensualidad...">
+                    </div>
+                    <div class="form-group" style="flex: 0 0 180px;">
+                        <label for="nivelServicio">Nivel:</label>
+                        <select id="nivelServicio">
+                            <option value="">Cualquier nivel</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precioClase">Precio (€):</label>
+                        <input type="number" id="precioClase" required min="0" step="0.01" placeholder="Ej. 20">
+                    </div>
+                    <div class="form-group" style="flex: 0 0 100px;">
+                        <label for="numClasesServicio">Nº de Clases:</label>
+                        <input type="number" id="numClasesServicio" required min="1" value="1" placeholder="Ej. 1">
+                    </div>
+                </div>
+                <button type="submit" id="btnSubmitClase" style="background-color: #3498db;">Añadir Servicio</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaClases">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #3498db;">Producto/Servicio</th>
+                            <th style="background-color: #3498db;">Nivel</th>
+                            <th style="background-color: #3498db; text-align: center;">Clases</th>
+                            <th style="background-color: #3498db; text-align: right;">Precio (€)</th>
+                            <th style="text-align: center; background-color: #3498db;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COLUMNA 8: OTROS SERVICIOS -->
+        <div class="container" style="border-top: 5px solid #f39c12;">
+            <h2 style="color: #f39c12; border-bottom: 2px solid #fbeee6;">🛎️ Otros Servicios</h2>
+            <form id="otroServicioForm">
+                <input type="hidden" id="otroServicioId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombreOtroServicio">Nombre del Servicio:</label>
+                        <input type="text" id="nombreOtroServicio" required placeholder="Ej. Alquiler taquilla...">
+                    </div>
+                    <div class="form-group" style="flex: 0 0 100px;">
+                        <label for="precioOtroServicio">Precio (€):</label>
+                        <input type="number" id="precioOtroServicio" required step="0.01" placeholder="Ej. 10">
+                    </div>
+                </div>
+                <button type="submit" id="btnSubmitOtroServicio" style="background-color: #f39c12;">Añadir
+                    Servicio</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaOtrosServicios">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #f39c12;">Servicio</th>
+                            <th style="background-color: #f39c12; text-align: right;">Precio</th>
+                            <th style="text-align: center; background-color: #f39c12;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COLUMNA 10: OTROS SERVICIOS MENSUALES -->
+        <div class="container" style="border-top: 5px solid #e67e22;">
+            <h2 style="color: #e67e22; border-bottom: 2px solid #f5eef8;">📅 Otros Servicios Mensuales</h2>
+            <form id="otroServicioMensualForm">
+                <input type="hidden" id="otroServicioMensualId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombreOtroServicioMensual">Nombre del Servicio Mensual:</label>
+                        <input type="text" id="nombreOtroServicioMensual" required
+                            placeholder="Ej. Pupilaje, Cuota mensual...">
+                    </div>
+                    <div class="form-group" style="flex: 0 0 100px;">
+                        <label for="precioOtroServicioMensual">Precio (€):</label>
+                        <input type="number" id="precioOtroServicioMensual" required step="0.01" placeholder="Ej. 300">
+                    </div>
+                </div>
+                <button type="submit" id="btnSubmitOtroServicioMensual" style="background-color: #e67e22;">Añadir
+                    Servicio</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaOtrosServiciosMensuales">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #e67e22;">Servicio</th>
+                            <th style="background-color: #e67e22; text-align: right;">Precio</th>
+                            <th style="text-align: center; background-color: #e67e22;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COLUMNA 9: CURSOS -->
+        <div class="container" style="border-top: 5px solid #9b59b6;">
+            <h2 style="color: #9b59b6; border-bottom: 2px solid #d7bde2;">📚 Cursos</h2>
+            <form id="cursoForm">
+                <input type="hidden" id="cursoId">
+                <div class="form-group">
+                    <label for="nombreCurso">Nombre del Curso:</label>
+                    <input type="text" id="nombreCurso" required placeholder="Ej. Curso de Verano...">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precioCurso">Precio (€):</label>
+                        <input type="number" id="precioCurso" required step="0.01" placeholder="Ej. 300">
+                    </div>
+                    <div class="form-group">
+                        <label for="duracionCurso">Duración (días):</label>
+                        <input type="number" id="duracionCurso" required min="1" placeholder="Ej. 30">
+                    </div>
+                </div>
+                <button type="submit" id="btnSubmitCurso" style="background-color: #9b59b6;">Añadir Curso</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaCursos">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #9b59b6;">Curso</th>
+                            <th style="background-color: #9b59b6; text-align: center;">Duración</th>
+                            <th style="background-color: #9b59b6; text-align: right;">Precio</th>
+                            <th style="text-align: center; background-color: #9b59b6;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- COLUMNA 5: ESPECIALIDADES DE PROFESORES -->
+        <div class="container" style="border-top: 5px solid #16a085;">
+            <h2 style="color: #16a085; border-bottom: 2px solid #a3e4d7;">🎓 Especialidades de Profesores</h2>
+            <form id="especialidadForm">
+                <div class="form-group">
+                    <label for="nombreEspecialidad">Nueva Especialidad:</label>
+                    <input type="text" id="nombreEspecialidad" required placeholder="Ej. Doma Clásica, Salto...">
+                </div>
+                <button type="submit" style="background-color: #16a085;">Añadir Especialidad</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaEspecialidades">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #16a085;">Especialidad</th>
+                            <th style="text-align: center; background-color: #16a085;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COLUMNA 6: DURACIONES DE CLASES -->
+        <div class="container" style="border-top: 5px solid #9b59b6;">
+            <h2 style="color: #9b59b6; border-bottom: 2px solid #d7bde2;">⏱️ Duraciones de Clases</h2>
+            <form id="duracionForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombreDuracion">Nombre Descriptivo:</label>
+                        <input type="text" id="nombreDuracion" required placeholder="Ej. 1 hora">
+                    </div>
+                    <div class="form-group">
+                        <label for="valorDuracion">Minutos:</label>
+                        <input type="number" id="valorDuracion" required placeholder="Ej. 60" min="1">
+                    </div>
+                </div>
+                <button type="submit" style="background-color: #9b59b6;">Añadir Duración</button>
+            </form>
+            <div class="table-responsive">
+                <table id="tablaDuraciones">
+                    <thead>
+                        <tr>
+                            <th style="background-color: #9b59b6;">Nombre</th>
+                            <th style="background-color: #9b59b6; text-align: right;">Minutos</th>
+                            <th style="text-align: center; background-color: #9b59b6;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+
+
+
+    </div>
+
+    <script>
+        // Otros Servicios
+        const formOtroServicio = document.getElementById('otroServicioForm');
+        const nombreOtroServicioInput = document.getElementById('nombreOtroServicio');
+        const precioOtroServicioInput = document.getElementById('precioOtroServicio');
+        const otroServicioIdInput = document.getElementById('otroServicioId');
+        const tablaOtrosServicios = document.getElementById('tablaOtrosServicios').getElementsByTagName('tbody')[0];
+
+        // Otros Servicios Mensuales
+        const formOtroServicioMensual = document.getElementById('otroServicioMensualForm');
+        const nombreOtroServicioMensualInput = document.getElementById('nombreOtroServicioMensual');
+        const precioOtroServicioMensualInput = document.getElementById('precioOtroServicioMensual');
+        const otroServicioMensualIdInput = document.getElementById('otroServicioMensualId');
+        const tablaOtrosServiciosMensuales = document.getElementById('tablaOtrosServiciosMensuales').getElementsByTagName('tbody')[0];
+
+        // Cursos
+        const formCurso = document.getElementById('cursoForm');
+        const nombreCursoInput = document.getElementById('nombreCurso');
+        const precioCursoInput = document.getElementById('precioCurso');
+        const duracionCursoInput = document.getElementById('duracionCurso');
+        const cursoIdInput = document.getElementById('cursoId');
+        const tablaCursos = document.getElementById('tablaCursos').getElementsByTagName('tbody')[0];
+
+        // Alumnos
+        const formNivel = document.getElementById('nivelForm');
+        const nombreNivelInput = document.getElementById('nombreNivel');
+        const tablaNiveles = document.getElementById('tablaNiveles').getElementsByTagName('tbody')[0];
+
+        // Tipos de Clase
+        const formTipoClase = document.getElementById('tipoClaseForm');
+        const nombreTipoClaseInput = document.getElementById('nombreTipoClase');
+        const tablaTiposClase = document.getElementById('tablaTiposClase').getElementsByTagName('tbody')[0];
+
+        // Productos
+        const formBono = document.getElementById('formBono');
+        const bonoIdInput = document.getElementById('bonoId');
+        const nombreBonoInput = document.getElementById('nombreBono');
+        const precioBonoInput = document.getElementById('precioBono');
+        const numClasesBonoInput = document.getElementById('numClasesBono');
+        const btnSubmitBono = document.getElementById('btnSubmitBono');
+        const tablaBonos = document.getElementById('tablaBonos').getElementsByTagName('tbody')[0];
+
+        const formClase = document.getElementById('formClase');
+        const servicioIdInput = document.getElementById('servicioId');
+        const nombreClaseInput = document.getElementById('nombreClase');
+        const nivelServicioInput = document.getElementById('nivelServicio');
+        const precioClaseInput = document.getElementById('precioClase');
+        const numClasesServicioInput = document.getElementById('numClasesServicio');
+        const btnSubmitClase = document.getElementById('btnSubmitClase');
+        const tablaClases = document.getElementById('tablaClases').getElementsByTagName('tbody')[0];
+
+        // Duraciones
+        const formDuracion = document.getElementById('duracionForm');
+        const nombreDuracionInput = document.getElementById('nombreDuracion');
+        const valorDuracionInput = document.getElementById('valorDuracion');
+        const tablaDuraciones = document.getElementById('tablaDuraciones').getElementsByTagName('tbody')[0];
+
+        // Conceptos Gasto Campamento
+        const formGastoCampamento = document.getElementById('gastoCampamentoForm');
+        const nombreGastoCampamentoInput = document.getElementById('nombreGastoCampamento');
+        const precioGastoCampamentoInput = document.getElementById('precioGastoCampamento');
+        const gastoCampamentoIdInput = document.getElementById('gastoCampamentoId');
+        const tablaGastosCampamento = document.getElementById('tablaGastosCampamento').getElementsByTagName('tbody')[0];
+
+        // Especialidades
+        const formEspecialidad = document.getElementById('especialidadForm');
+        const nombreEspecialidadInput = document.getElementById('nombreEspecialidad');
+        const tablaEspecialidades = document.getElementById('tablaEspecialidades').getElementsByTagName('tbody')[0];
+
+        window.onload = async function () {
+            await dataManager.initPromise;
+            console.log('DataManager inicializado');
+
+            // Listeners para sincronización en tiempo real
+            if (dataManager.useFirebase) {
+                dataManager.onSnapshot('nivelesEscuela', (data) => {
+                    mostrarNiveles(data);
+                    poblarNivelesEnClases(data);
+                });
+
+                dataManager.onSnapshot('tiposClasesEscuela', (data) => {
+                    mostrarTiposClase(data);
+                });
+
+                dataManager.onSnapshot('bonosEscuela', (data) => {
+                    mostrarBonos(data);
+                });
+                dataManager.onSnapshot('clasesSueltasEscuela', (data) => {
+                    mostrarClasesSueltas(data);
+                });
+
+
+                dataManager.onSnapshot('especialidadesProfesoresEscuela', (data) => {
+                    mostrarEspecialidades(data);
+                });
+
+                dataManager.onSnapshot('duracionesEscuela', (data) => {
+                    mostrarDuraciones(data);
+                });
+
+                dataManager.onSnapshot('otrosServiciosEscuela', (data) => {
+                    mostrarOtrosServicios(data);
+                });
+
+                dataManager.onSnapshot('otrosServiciosMensualesEscuela', (data) => {
+                    mostrarOtrosServiciosMensuales(data);
+                });
+
+                dataManager.onSnapshot('cursosEscuela', (data) => {
+                    mostrarCursos(data);
+                });
+            }
+        };
+
+        // Formulario Alumno
+        formNivel.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const nombre = nombreNivelInput.value.trim();
+            if (!nombre) return;
+            // Usamos .add() que es más eficiente para añadir un solo elemento
+            await dataManager.add('nivelesEscuela', { id: Date.now(), nombre: nombre });
+            nombreNivelInput.value = '';
+        });
+
+        // Formulario Tipo Clase
+        formTipoClase.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const nombre = nombreTipoClaseInput.value.trim();
+            if (!nombre) return;
+            // Usamos .add() que es más eficiente
+            await dataManager.add('tiposClasesEscuela', { id: Date.now(), nombre: nombre });
+            nombreTipoClaseInput.value = '';
+        });
+
+        // Formulario Especialidad
+        formEspecialidad.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const nombre = nombreEspecialidadInput.value.trim();
+            if (!nombre) return;
+            // Usamos .add() que es más eficiente
+            await dataManager.add('especialidadesProfesoresEscuela', { id: Date.now(), nombre: nombre });
+            nombreEspecialidadInput.value = '';
+        });
+
+        // Formulario Duracion
+        formDuracion.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const nombre = nombreDuracionInput.value.trim();
+            const valor = parseInt(valorDuracionInput.value);
+            if (!nombre || isNaN(valor)) return;
+            // Usamos .add() que es más eficiente
+            await dataManager.add('duracionesEscuela', { id: Date.now(), nombre: nombre, valor: valor });
+            formDuracion.reset();
+        });
+
+        // Formulario Bonos
+        formBono.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = bonoIdInput.value;
+            const nombre = nombreBonoInput.value.trim();
+            const precio = parseFloat(precioBonoInput.value).toFixed(2);
+            const numClases = parseInt(numClasesBonoInput.value);
+
+            if (!nombre || isNaN(precio) || isNaN(numClases)) return;
+            if (!id && !nombre.toLowerCase().startsWith('bono')) { // Solo comprobar en creación
+                alert("El nombre del producto debe empezar con la palabra 'Bono'.");
+                return;
+            }
+
+            if (id) {
+                await dataManager.update('bonosEscuela', id, { nombre, precio, numClases });
+                alert('Bono actualizado.');
+            } else {
+                await dataManager.add('bonosEscuela', { id: Date.now(), nombre, precio, numClases });
+            }
+            restablecerFormularioBono();
+        });
+
+        // Formulario Clases y Pagos Mensuales
+        formClase.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = servicioIdInput.value;
+            const nombre = nombreClaseInput.value.trim();
+            const nivel = nivelServicioInput.value;
+            const precio = parseFloat(precioClaseInput.value).toFixed(2);
+            const numClases = parseInt(numClasesServicioInput.value);
+            if (!nombre || isNaN(precio) || isNaN(numClases)) return;
+            if (nombre.toLowerCase().startsWith('bono')) {
+                alert("Los productos de tipo 'Bono' deben crearse en la sección 'Bonos de Clases'.");
+                return;
+            }
+
+            if (id) {
+                await dataManager.update('clasesSueltasEscuela', id, { nombre, nivel, precio, numClases });
+                alert('Servicio actualizado.');
+            } else {
+                let clases = await dataManager.get('clasesSueltasEscuela') || [];
+                clases.push({ id: Date.now(), nombre, nivel, precio, numClases });
+                await dataManager.set('clasesSueltasEscuela', clases);
+            }
+            restablecerFormularioServicio();
+        });
+        // Formulario Otros Servicios
+        formOtroServicio.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = otroServicioIdInput.value;
+            const nombre = nombreOtroServicioInput.value.trim();
+            const precio = parseFloat(precioOtroServicioInput.value);
+            if (!nombre || isNaN(precio)) {
+                alert('Por favor, completa el nombre y el precio.');
+                return;
+            }
+
+            if (id) {
+                await dataManager.update('otrosServiciosEscuela', id, { nombre, precio: precio.toFixed(2) });
+                alert('Servicio actualizado.');
+            } else {
+                await dataManager.add('otrosServiciosEscuela', { id: Date.now(), nombre, precio: precio.toFixed(2) });
+            }
+            restablecerFormularioOtroServicio();
+        });
+
+        // Formulario Otros Servicios Mensuales
+        formOtroServicioMensual.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = otroServicioMensualIdInput.value;
+            const nombre = nombreOtroServicioMensualInput.value.trim();
+            const precio = parseFloat(precioOtroServicioMensualInput.value);
+            if (!nombre || isNaN(precio)) {
+                alert('Por favor, completa el nombre y el precio.');
+                return;
+            }
+
+            if (id) {
+                await dataManager.update('otrosServiciosMensualesEscuela', id, { nombre, precio: precio.toFixed(2) });
+                alert('Servicio actualizado.');
+            } else {
+                await dataManager.add('otrosServiciosMensualesEscuela', { id: Date.now(), nombre, precio: precio.toFixed(2) });
+            }
+            restablecerFormularioOtroServicioMensual();
+        });
+
+        // Formulario Cursos
+        formCurso.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = cursoIdInput.value;
+            const nombre = nombreCursoInput.value.trim();
+            const precio = parseFloat(precioCursoInput.value);
+            const duracion = parseInt(duracionCursoInput.value);
+
+            if (!nombre || isNaN(precio) || isNaN(duracion)) {
+                alert('Por favor, completa todos los campos del curso.');
+                return;
+            }
+
+            if (id) {
+                await dataManager.update('cursosEscuela', id, { nombre, precio: precio.toFixed(2) });
+                alert('Curso actualizado.');
+            } else {
+                await dataManager.add('cursosEscuela', { id: Date.now(), nombre, precio: precio.toFixed(2), duracion });
+            }
+            restablecerFormularioCurso();
+        });
+
+        async function mostrarNiveles(niveles) {
+            if (!niveles) niveles = await dataManager.get('nivelesEscuela') || [];
+            tablaNiveles.innerHTML = '';
+            if (niveles.length === 0) {
+                tablaNiveles.innerHTML = `<tr><td colspan="2" class="no-records">No hay niveles registrados.</td></tr>`;
+                return;
+            }
+            niveles.forEach(n => {
+                const fila = tablaNiveles.insertRow();
+                fila.innerHTML = `<td><b>${n.nombre}</b></td><td style="text-align:center;"><button class="btn-delete" onclick="eliminarNivel(${n.id})">Eliminar</button></td>`;
+            });
+        }
+
+        async function mostrarTiposClase(tipos) {
+            if (!tipos) tipos = await dataManager.get('tiposClasesEscuela') || [];
+            tablaTiposClase.innerHTML = '';
+            if (tipos.length === 0) {
+                tablaTiposClase.innerHTML = `<tr><td colspan="2" class="no-records">No hay tipos de clase registrados.</td></tr>`;
+                return;
+            }
+            tipos.forEach(t => {
+                const fila = tablaTiposClase.insertRow();
+                fila.innerHTML = `<td><b>${t.nombre}</b></td><td style="text-align:center;"><button class="btn-delete" onclick="eliminarTipoClase(${t.id})">Eliminar</button></td>`;
+            });
+        }
+
+
+        async function mostrarBonos(bonos) {
+            if (!bonos) bonos = await dataManager.get('bonosEscuela') || [];
+            tablaBonos.innerHTML = '';
+            if (bonos.length === 0) {
+                tablaBonos.innerHTML = `<tr><td colspan="4" class="no-records">No hay bonos registrados.</td></tr>`;
+                return;
+            }
+            bonos.forEach(p => {
+                const fila = tablaBonos.insertRow();
+                fila.innerHTML = `
+                    <td><b>${p.nombre}</b></td>
+                    <td style="text-align:center;">${p.numClases || '-'}</td>
+                    <td style="text-align:right;">${p.precio} €</td>
+                    <td class="actions-cell">
+                        <button class="btn-delete" style="background-color:#f39c12;" onclick="cargarBonoParaEditar(${p.id})">Editar</button>
+                        <button class="btn-delete" onclick="eliminarBono(${p.id})">Eliminar</button>
+                    </td>
+                `;
+            });
+        }
+
+        async function mostrarClasesSueltas(clases) {
+            if (!clases) clases = await dataManager.get('clasesSueltasEscuela') || [];
+            tablaClases.innerHTML = '';
+            if (clases.length === 0) {
+                tablaClases.innerHTML = `<tr><td colspan="5" class="no-records">No hay clases sueltas.</td></tr>`;
+                return;
+            }
+            clases.forEach(p => {
+                const fila = tablaClases.insertRow();
+                fila.innerHTML = `
+                    <td><b>${p.nombre}</b></td>
+                    <td>${p.nivel || 'Cualquier nivel'}</td>
+                    <td style="text-align:center;">${p.numClases || '-'}</td>
+                    <td style="text-align:right;">${p.precio} €</td>
+                    <td class="actions-cell">
+                        <button class="btn-delete" style="background-color:#f39c12;" onclick="cargarClaseSueltasParaEditar(${p.id})">Editar</button>
+                        <button class="btn-delete" onclick="eliminarClaseSueltas(${p.id})">Eliminar</button>
+                    </td>
+                `;
+            });
+        }
+
+        async function mostrarEspecialidades(especialidades) {
+            if (!especialidades) especialidades = await dataManager.get('especialidadesProfesoresEscuela') || [];
+            tablaEspecialidades.innerHTML = '';
+            if (especialidades.length === 0) {
+                tablaEspecialidades.innerHTML = `<tr><td colspan="2" class="no-records">No hay especialidades.</td></tr>`;
+                return;
+            }
+            especialidades.forEach(e => {
+                const fila = tablaEspecialidades.insertRow();
+                fila.innerHTML = `<td><b>${e.nombre}</b></td><td style="text-align:center;"><button class="btn-delete" onclick="eliminarEspecialidad(${e.id})">Eliminar</button></td>`;
+            });
+        }
+
+        async function mostrarDuraciones(duraciones) {
+            if (!duraciones) duraciones = await dataManager.get('duracionesEscuela') || [];
+            tablaDuraciones.innerHTML = '';
+            if (duraciones.length === 0) {
+                tablaDuraciones.innerHTML = `<tr><td colspan="3" class="no-records">No hay duraciones registradas.</td></tr>`;
+                return;
+            }
+            duraciones.forEach(d => {
+                const fila = tablaDuraciones.insertRow();
+                fila.innerHTML = `
+                    <td><b>${d.nombre}</b></td>
+                    <td style="text-align:right;">${d.valor} min</td>
+                    <td style="text-align:center;"><button class="btn-delete" onclick="eliminarDuracion(${d.id})">Eliminar</button></td>
+                `;
+            });
+        }
+        async function mostrarOtrosServicios(servicios) {
+            if (!servicios) servicios = await dataManager.get('otrosServiciosEscuela') || [];
+            tablaOtrosServicios.innerHTML = '';
+            if (servicios.length === 0) {
+                tablaOtrosServicios.innerHTML = `<tr><td colspan="3" class="no-records">No hay otros servicios.</td></tr>`;
+                return;
+            }
+            servicios.forEach(s => {
+                const fila = tablaOtrosServicios.insertRow();
+                fila.innerHTML = `
+                    <td><b>${s.nombre}</b></td>
+                    <td style="text-align:right;">${s.precio || '0.00'} €</td>
+                    <td class="actions-cell">
+                        <button class="btn-delete" style="background-color:#f39c12;" onclick="cargarOtroServicioParaEditar(${s.id})">Editar</button>
+                        <button class="btn-delete" onclick="eliminarOtroServicio(${s.id})">Eliminar</button>
+                    </td>
+                `;
+            });
+        }
+
+        async function mostrarOtrosServiciosMensuales(servicios) {
+            if (!servicios) servicios = await dataManager.get('otrosServiciosMensualesEscuela') || [];
+            tablaOtrosServiciosMensuales.innerHTML = '';
+            if (servicios.length === 0) {
+                tablaOtrosServiciosMensuales.innerHTML = `<tr><td colspan="3" class="no-records">No hay otros servicios mensuales.</td></tr>`;
+                return;
+            }
+            servicios.forEach(s => {
+                const fila = tablaOtrosServiciosMensuales.insertRow();
+                fila.innerHTML = `
+                    <td><b>${s.nombre}</b></td>
+                    <td style="text-align:right;">${s.precio || '0.00'} €</td>
+                    <td class="actions-cell">
+                        <button class="btn-delete" style="background-color:#f39c12;" onclick="cargarOtroServicioMensualParaEditar(${s.id})">Editar</button>
+                        <button class="btn-delete" onclick="eliminarOtroServicioMensual(${s.id})">Eliminar</button>
+                    </td>
+                `;
+            });
+        }
+
+        async function mostrarCursos(cursos) {
+            if (!cursos) cursos = await dataManager.get('cursosEscuela') || [];
+            tablaCursos.innerHTML = '';
+            if (cursos.length === 0) {
+                tablaCursos.innerHTML = `<tr><td colspan="4" class="no-records">No hay cursos definidos.</td></tr>`;
+                return;
+            }
+            cursos.forEach(c => {
+                const fila = tablaCursos.insertRow();
+                fila.innerHTML = `
+                    <td><b>${c.nombre}</b></td>
+                    <td style="text-align:center;">${c.duracion || '0'} días</td>
+                    <td style="text-align:right;">${c.precio || '0.00'} €</td>
+                    <td class="actions-cell">
+                        <button class="btn-delete" style="background-color:#f39c12;" onclick="cargarCursoParaEditar(${c.id})">Editar</button>
+                        <button class="btn-delete" onclick="eliminarCurso(${c.id})">Eliminar</button>
+                    </td>
+                `;
+            });
+        }
+
+
+        async function cargarBonoParaEditar(id) {
+            const bonos = await dataManager.get('bonosEscuela') || [];
+            const bono = bonos.find(p => p.id === id);
+            if (!bono) return;
+            bonoIdInput.value = bono.id;
+            nombreBonoInput.value = bono.nombre;
+            precioBonoInput.value = bono.precio;
+            numClasesBonoInput.value = bono.numClases;
+            btnSubmitBono.textContent = 'Actualizar Bono';
+        }
+
+        async function cargarClaseSueltasParaEditar(id) {
+            const clases = await dataManager.get('clasesSueltasEscuela') || [];
+            const clase = clases.find(p => p.id === id);
+            if (!clase) return;
+            servicioIdInput.value = clase.id;
+            nombreClaseInput.value = clase.nombre;
+            nivelServicioInput.value = clase.nivel || '';
+            precioClaseInput.value = clase.precio;
+            numClasesServicioInput.value = clase.numClases || 1;
+            btnSubmitClase.textContent = 'Actualizar Servicio';
+        }
+
+        async function poblarNivelesEnClases(niveles) {
+            const valorActual = nivelServicioInput.value;
+            nivelServicioInput.innerHTML = '<option value="">Cualquier nivel</option>' +
+                niveles.map(n => `<option value="${n.nombre}">${n.nombre}</option>`).join('');
+            if (valorActual) nivelServicioInput.value = valorActual;
+        }
+
+        function restablecerFormularioBono() {
+            bonoIdInput.value = '';
+            formBono.reset();
+            btnSubmitBono.textContent = 'Añadir Bono';
+        }
+        function restablecerFormularioServicio() {
+            servicioIdInput.value = '';
+            formClase.reset();
+            btnSubmitClase.textContent = 'Añadir Servicio';
+        }
+
+
+        async function cargarOtroServicioParaEditar(id) {
+            const servicios = await dataManager.get('otrosServiciosEscuela') || [];
+            const servicio = servicios.find(s => s.id === id);
+            if (servicio) {
+                otroServicioIdInput.value = servicio.id;
+                nombreOtroServicioInput.value = servicio.nombre;
+                precioOtroServicioInput.value = servicio.precio;
+                document.getElementById('btnSubmitOtroServicio').textContent = 'Actualizar Servicio';
+            }
+        }
+
+        function restablecerFormularioOtroServicio() {
+            formOtroServicio.reset();
+            otroServicioIdInput.value = '';
+            document.getElementById('btnSubmitOtroServicio').textContent = 'Añadir Servicio';
+        }
+
+        async function cargarOtroServicioMensualParaEditar(id) {
+            const servicios = await dataManager.get('otrosServiciosMensualesEscuela') || [];
+            const servicio = servicios.find(s => s.id === id);
+            if (servicio) {
+                otroServicioMensualIdInput.value = servicio.id;
+                nombreOtroServicioMensualInput.value = servicio.nombre;
+                precioOtroServicioMensualInput.value = servicio.precio;
+                document.getElementById('btnSubmitOtroServicioMensual').textContent = 'Actualizar Servicio';
+            }
+        }
+
+        function restablecerFormularioOtroServicioMensual() {
+            formOtroServicioMensual.reset();
+            otroServicioMensualIdInput.value = '';
+            document.getElementById('btnSubmitOtroServicioMensual').textContent = 'Añadir Servicio';
+        }
+
+        async function cargarCursoParaEditar(id) {
+            const cursos = await dataManager.get('cursosEscuela') || [];
+            const curso = cursos.find(s => s.id === id);
+            if (curso) {
+                cursoIdInput.value = curso.id;
+                nombreCursoInput.value = curso.nombre;
+                precioCursoInput.value = curso.precio;
+                duracionCursoInput.value = curso.duracion || '';
+                document.getElementById('btnSubmitCurso').textContent = 'Actualizar Curso';
+            }
+        }
+
+        function restablecerFormularioCurso() {
+            formCurso.reset();
+            cursoIdInput.value = '';
+            document.getElementById('btnSubmitCurso').textContent = 'Añadir Curso';
+        }
+
+        async function eliminarNivel(id) {
+            if (confirm('¿Deseas eliminar este nivel de clase?')) {
+                await dataManager.delete('nivelesEscuela', id);
+            }
+        }
+
+        async function eliminarTipoClase(id) {
+            if (confirm('¿Deseas eliminar este tipo de clase?')) {
+                await dataManager.delete('tiposClasesEscuela', id);
+            }
+        }
+
+        async function eliminarBono(id) {
+            if (confirm('¿Deseas eliminar este bono?')) {
+                await dataManager.delete('bonosEscuela', id);
+                restablecerFormularioBono();
+            }
+        }
+
+        async function eliminarClaseSueltas(id) {
+            if (confirm('¿Deseas eliminar esta clase suelta?')) {
+                await dataManager.delete('clasesSueltasEscuela', id);
+                restablecerFormularioServicio();
+            }
+        }
+
+        async function eliminarEspecialidad(id) {
+            if (confirm('¿Deseas eliminar esta especialidad?')) {
+                await dataManager.delete('especialidadesProfesoresEscuela', id);
+            }
+        }
+
+        async function eliminarDuracion(id) {
+            if (confirm('¿Deseas eliminar esta duración?')) {
+                await dataManager.delete('duracionesEscuela', id);
+            }
+        }
+
+        async function eliminarOtroServicio(id) {
+            if (confirm('¿Deseas eliminar este servicio?')) {
+                await dataManager.delete('otrosServiciosEscuela', id);
+                restablecerFormularioOtroServicio();
+            }
+        }
+
+        async function eliminarOtroServicioMensual(id) {
+            if (confirm('¿Deseas eliminar este servicio mensual?')) {
+                await dataManager.delete('otrosServiciosMensualesEscuela', id);
+                restablecerFormularioOtroServicioMensual();
+            }
+        }
+
+        async function eliminarCurso(id) {
+            if (confirm('¿Deseas eliminar este curso?')) {
+                await dataManager.delete('cursosEscuela', id);
+                restablecerFormularioCurso();
+            }
+        }
+    </script>
+
+</body>
+
+</html>

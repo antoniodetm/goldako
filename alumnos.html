@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Inscripción - GOLDAKO</title>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f1ea;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .nav-bar {
+            text-align: center;
+            margin-bottom: 25px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-link {
+            display: inline-block;
+            margin: 0 15px;
+            color: #555;
+            font-weight: bold;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .nav-link:hover {
+            background-color: #f0ede5;
+            color: #000;
+        }
+
+        .nav-active {
+            background-color: #4a3728;
+            color: white !important;
+        }
+
+        .container {
+            max-width: 800px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin: 0 auto 30px auto;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #4a3728;
+            border-bottom: 2px solid #d4c5b9;
+            padding-bottom: 8px;
+            text-align: center;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            flex: 1 1 300px;
+        }
+
+        .form-group.small {
+            flex: 1 1 150px;
+        }
+
+        .form-group.wide {
+            flex: 1 1 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        button {
+            background-color: #5c674e;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #464f3c;
+        }
+
+        .btn-update {
+            background-color: #2980b9;
+        }
+
+        .btn-update:hover {
+            background-color: #1f618d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            font-size: 0.9em;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #4a3728;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .actions-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            margin: 0;
+            width: auto;
+        }
+
+        .btn-edit {
+            background-color: #f39c12;
+        }
+
+        .btn-delete {
+            background-color: #c0392b;
+        }
+
+        .btn-view {
+            background-color: #3498db;
+        }
+
+        .btn-history {
+            background-color: #9b59b6;
+        }
+
+        .btn-products {
+            background-color: #27ae60;
+        }
+
+        .btn-seguimiento {
+            background-color: #3498db;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 8px;
+            width: 700px;
+            max-width: 95%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .section-header {
+            background-color: #f0ede5;
+            padding: 10px;
+            margin: 20px 0 15px 0;
+            border-left: 4px solid #4a3728;
+            font-weight: bold;
+        }
+
+        .iban-grid {
+            display: grid;
+            grid-template-columns: 80px 80px 80px 60px 150px;
+            gap: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .iban-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="nav-bar">
+        <a href="inicio.html" class="nav-link">🏠 Inicio</a>
+        <a href="asignaciones.html" class="nav-link">🔗 Asignaciones</a>
+        <a href="clases.html" class="nav-link">📅 Clases</a>
+        <a href="alumnos.html" class="nav-link nav-active">👤 Alumnos</a>
+        <a href="caballos.html" class="nav-link">🐴 Caballos</a>
+        <a href="profesores.html" class="nav-link">🎓 Profesores</a>
+        <a href="calendario.html" class="nav-link">🗓️ Calendario</a>
+        <a href="control_asistencia.html" class="nav-link">🛂 Control Asistencia</a>
+        <a href="bases.html" class="nav-link">🏆 Bases</a>
+    </div>
+
+    <div class="container" style="margin-bottom: 20px; border-left: 5px solid #3498db;">
+        <h3 style="margin-top: 0; color: #3498db; border-bottom: none; padding-bottom: 0;">🔍 Buscar Alumno / Bilatu
+            Ikaslea</h3>
+        <input type="text" id="buscadorAlumno" placeholder="Buscar por DNI, Apellidos o Teléfono..."
+            oninput="mostrarAlumnos()" style="margin-top: 10px; border: 2px solid #3498db; font-size: 1.1em;">
+    </div>
+
+    <div class="container" style="max-width: 1200px;">
+        <h3>📋 Alumnos Registrados / Erregistraturiko Ikasleak</h3>
+        <div style="overflow-x: auto;">
+            <table id="tablaAlumnos">
+                <thead>
+                    <tr>
+                        <th>Nombre / Izena</th>
+                        <th>Apellidos / Abizenak</th>
+                        <th>Nivel</th>
+                        <th>Último Producto</th>
+                        <th style="text-align:center;">Al Corriente</th>
+                        <th style="text-align:center;">Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>GOLDAKO</h1>
+        <h2>FICHA DE INSCRIPCION / IZENA EMATEKO ORRIA</h2>
+
+        <form id="alumnoForm">
+            <input type="hidden" id="alumnoId">
+
+            <div class="section-header">DATOS DEL ALUMNO / IKASLEAREN DATUAK</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dni">DNI / NAN:</label>
+                    <input type="text" id="dni" required placeholder="Ej. 12345678A">
+                </div>
+                <div class="form-group">
+                    <label for="fechaNacimiento">Fecha de nacimiento / Jaiotze data:</label>
+                    <input type="date" id="fechaNacimiento" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nombre">Nombre / Izena:</label>
+                    <input type="text" id="nombre" required placeholder="Juan">
+                </div>
+                <div class="form-group">
+                    <label for="apellido">Apellido / Abizenak:</label>
+                    <input type="text" id="apellido" required placeholder="Pérez">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group wide">
+                    <label for="direccion">Dirección / Helbidea:</label>
+                    <input type="text" id="direccion" placeholder="Calle Ejemplo, 123">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group small">
+                    <label for="cp">CP / P.K.:</label>
+                    <input type="text" id="cp" placeholder="48200">
+                </div>
+                <div class="form-group">
+                    <label for="poblacion">Población / Herria:</label>
+                    <input type="text" id="poblacion" placeholder="Iurreta">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group wide">
+                    <label for="email">Email / E-posta:</label>
+                    <input type="email" id="email" placeholder="email@ejemplo.com">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telefono">Telefono / Telefonoa:</label>
+                    <input type="tel" id="telefono" required placeholder="600123456">
+                </div>
+                <div class="form-group">
+                    <label for="telefono2">Telefono 2 / 2.Telefonoa:</label>
+                    <input type="tel" id="telefono2" placeholder="600987654">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="licencia">Nª Licencia / Federazio Lizentzia zkia:</label>
+                    <input type="text" id="licencia" placeholder="12345">
+                </div>
+                <div class="form-group">
+                    <label for="galopes">Galopes:</label>
+                    <input type="text" id="galopes" placeholder="Galope 1, 2...">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nivel">Nivel Interno:</label>
+                    <select id="nivel" required>
+                        <option value="">-- Selecciona Nivel --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="estado">Estado para Asignación:</label>
+                    <select id="estado" required>
+                        <option value="Activo">✅ Activo (Elegible)</option>
+                        <option value="Inactivo">❌ Inactivo (No asignable)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="tutorSection" style="display: none;">
+                <div class="section-header">
+                    DATOS DE TUTORES / TUTOREEN DATUAK
+                    <div style="font-size: 0.8em; font-weight: normal;">(Solo si es menor / Adingabekoa bada)</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tutorDni">DNI / NAN (Tutor):</label>
+                        <input type="text" id="tutorDni">
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorNombre">Nombre / Izena (Tutor):</label>
+                        <input type="text" id="tutorNombre">
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorApellido">Apellido / Abizenak (Tutor):</label>
+                        <input type="text" id="tutorApellido">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group wide">
+                        <label for="tutorDireccion">Dirección / Helbidea (Tutor):</label>
+                        <input type="text" id="tutorDireccion">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group small">
+                        <label for="tutorCP">CP / P.K. (Tutor):</label>
+                        <input type="text" id="tutorCP">
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorPoblacion">Población / Herria (Tutor):</label>
+                        <input type="text" id="tutorPoblacion">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tutorEmail">Email / E-posta (Tutor):</label>
+                        <input type="email" id="tutorEmail">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tutorTelefono">Telefono / Telefonoa (Tutor):</label>
+                        <input type="tel" id="tutorTelefono">
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorTelefono2">Telefono 2 / 2.Telefonoa (Tutor):</label>
+                        <input type="tel" id="tutorTelefono2">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">FORMA DE PAGO / ORDAINTZEKO MODUA</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label><input type="radio" name="formaPago" value="Efectivo" checked style="width: auto;"> Efectivo
+                        / Eskudirutan</label>
+                    <label><input type="radio" name="formaPago" value="Domiciliacion" style="width: auto;">
+                        Domiciliación / Helbideratzea</label>
+                </div>
+            </div>
+
+            <div id="domiciliacionSection" style="display: none;">
+                <div class="form-group wide">
+                    <label for="titularCuenta">Titular de la cuenta / Kontuaren titularra:</label>
+                    <input type="text" id="titularCuenta">
+                </div>
+                <label>Cuenta en la que se cargará la cuota mensual / Hileroko kuota ordaintzeko kontua:</label>
+                <div class="iban-grid">
+                    <div>
+                        <label style="font-size: 0.7em;">IBAN</label>
+                        <input type="text" id="iban" placeholder="ES00" maxlength="4">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.7em;">Entidad</label>
+                        <input type="text" id="entidad" maxlength="4">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.7em;">Sucursal</label>
+                        <input type="text" id="sucursal" maxlength="4">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.7em;">DC</label>
+                        <input type="text" id="dc" maxlength="2">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.7em;">Cuenta / Kontua</label>
+                        <input type="text" id="cuenta" maxlength="10">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">NOTAS / OHARRAK</div>
+            <div class="form-group">
+                <label for="notaMedica">Nota Médica / Alergias:</label>
+                <textarea id="notaMedica" placeholder="Indica aquí cualquier condición médica..."></textarea>
+            </div>
+
+            <div class="section-header">PROTECCIÓN DE DATOS / DATUEN BABESA</div>
+            <div class="form-group wide">
+                <label style="font-weight: normal;">
+                    <input type="checkbox" id="aceptoRGPD" required style="width: auto; margin-right: 10px;">
+                    He leído y acepto el <a href="#" onclick="abrirModalRGPD(); return false;">Anexo de Protección de
+                        Datos Personales</a>.
+                </label>
+            </div>
+            <div class="form-group wide">
+                <label style="font-weight: normal;">
+                    <input type="checkbox" id="aceptoPublicidad" style="width: auto; margin-right: 10px;">
+                    Autorizo el envío de información comercial-promocional de nuestros servicios, productos y
+                    actividades.
+                </label>
+            </div>
+            <div class="form-group wide">
+                <label style="font-weight: normal;">
+                    <input type="checkbox" id="aceptoImagen" style="width: auto; margin-right: 10px;">
+                    Autorizo el tratamiento de la imagen del alumno/a para publicidad corporativa en web y otros
+                    soportes.
+                </label>
+            </div>
+
+            <div class="section-header">NORMATIVA E INFORMACIÓN / ARAUDIA ETA INFORMAZIOA</div>
+            <div
+                style="font-size: 0.85em; background: #fff; padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 15px;">
+                <p>El/la abajo firmante declara haber leído las normas de funcionamiento, las acepta y así mismo se
+                    compromete a cumplirlas. Asumo expresamente los riesgos inherentes que conlleva la práctica de la
+                    equitación, exonerando de esta forma al GOLDAKO de cualquier
+                    responsabilidad en cualquier accidente derivado de esta práctica deportiva.</p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Lugar y Fecha / Lekua eta Data:</label>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span>Iurreta, a </span>
+                            <input type="date" id="fechaFirma" required style="width: auto; flex: 1;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group wide">
+                    <label>Firma / Sinadura:</label>
+                    <div id="firmaContainer" onclick="abrirModalFirma()"
+                        style="border: 2px dashed #ccc; background: #f9f9f9; border-radius: 4px; position: relative; min-height: 100px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <img id="signaturePreview" style="max-width: 100%; max-height: 150px; display: none;">
+                        <div id="signaturePlaceholder" style="color: #7f8c8d; text-align: center;">
+                            Haga clic aquí para firmar / Egin klik hemen sinatzeko
+                        </div>
+                    </div>
+                    <input type="hidden" id="signatureData">
+                </div>
+
+                <div class="form-group wide">
+                    <label style="font-weight: bold;">
+                        <input type="checkbox" id="aceptoNormativa" required style="width: auto; margin-right: 10px;">
+                        Declaro que acepto las normas y asumo los riesgos
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn">Registrar Alumno / Ikaslea Erregistratu</button>
+        </form>
+
+        <p style="text-align: center; font-size: 0.8em; color: #888; margin-top: 20px;">
+            Ficha de inscripción / Izena emateko orria © 2022 GOLDAKO
+        </p>
+    </div>
+
+    <!-- Modals -->
+    <div id="modalFicha" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarFicha()">&times;</span>
+            <h3 style="margin-top:0; color:#4a3728;">📄 Ficha de Contacto / Harremanetarako fitxa</h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+            <div id="fichaDetalles"></div>
+            <button onclick="cerrarFicha()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar / Itxi</button>
+        </div>
+    </div>
+
+    <div id="modalHistorial" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarHistorial()">&times;</span>
+            <h3 style="margin-top:0; color:#9b59b6;">📜 Historial de Compras</h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+            <div id="historialDetalles" style="text-align: left; max-height: 400px; overflow-y: auto;"></div>
+            <button onclick="cerrarHistorial()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="modalSeguimiento" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarSeguimiento()">&times;</span>
+            <h3 style="margin-top:0; color:#3498db;">📊 Seguimiento de Clases</h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+            <div id="seguimientoDetalles" style="text-align: left; max-height: 400px; overflow-y: auto;"></div>
+            <button onclick="cerrarSeguimiento()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="modalProductos" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="cerrarModalProductos()">&times;</span>
+            <h3 style="margin-top:0; color:#27ae60;">🛍️ Productos y Pagos de <span id="nombreAlumnoProductos"></span>
+            </h3>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:15px;">
+            <input type="hidden" id="productoAlumnoId">
+            <div class="form-group">
+                <label for="categoriaProductoSelect">1. Selecciona una categoría:</label>
+                <select id="categoriaProductoSelect">
+                    <option value="">-- Elige una categoría --</option>
+                    <option value="bonos">Bonos de Clases</option>
+                    <option value="clases">Clases</option>
+                    <option value="cursos">Cursos</option>
+                    <option value="otros">Otros Servicios</option>
+                    <option value="mensuales">Otros Servicios Mensuales</option>
+                </select>
+            </div>
+            <div id="tablaProductosDisponibles"
+                style="max-height: 250px; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 20px; display: none;">
+            </div>
+            <div id="productosAlumnoDetalles"
+                style="text-align: left; max-height: 300px; overflow-y: auto; margin-top: 20px;"></div>
+            <button onclick="cerrarModalProductos()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="modalRGPD" class="modal">
+        <div class="modal-content" style="text-align: left; font-size: 0.85em; line-height: 1.4;">
+            <span class="close" onclick="cerrarModalRGPD()">&times;</span>
+            <h3 style="text-align: center;">ANEXO PROTECCION DE DATOS PERSONALES</h3>
+            <p><strong>INFORMACIÓN ADICIONAL SOBRE PROTECCIÓN DE DATOS</strong>, según (REGLAMENTO EUROPEO DE PROTECCIÓN
+                DE DATOS 2016/679 (RGPD))</p>
+
+            <p><strong>Responsable del tratamiento de sus datos:</strong><br>
+                Identidad- CIF CLUB DEPORTIVO DE HIPICA AZCORRA DE IURRETA - G95752549<br>
+                Domicilio social: Barrio Gaztañatza s/n - Iurreta<br>
+                Teléfono/fax: 691746611<br>
+                Correo electrónico: hipicazelaialai@gmail.com<br>
+                Página web: http://www.hipicazelaialai.com/<br>
+                Contacto DPO: hipicazelaialai@gmail.com</p>
+
+            <p><strong>Finalidad/es:</strong><br>
+                Los datos personales del alumn@, de su padre/madre y/o sus representantes legales, son tratados con la
+                finalidad gestionar la matricula a la actividad deportiva demandada y prestar los servicios solicitados;
+                la gestión administrativa, contable y fiscal, así como remitirle por cualquier medio, incluidos medios
+                electrónicos, información publicitaria sobre próximas actividades, eventos, promociones y/o noticias
+                relativas al ámbito de la Hipica.</p>
+            <p>En caso de facilitarnos datos personales de terceros, deberá hacerlo con su consentimiento y haberles
+                informado, con carácter previo, de los extremos contenidos en esta cláusula.</p>
+            <p>Asimismo le informamos, que la imagen del alumn@ podría publicarse, previo consentimiento, en nuestra
+                web, así como en folletos o cualquier otro soporte físico o audiovisual con objeto de publicidad
+                corporativa y/o vinculada con el ámbito exclusivo de actividad de la Hipica.</p>
+
+            <p><strong>Plazos o criterios de conservación de los datos:</strong><br>
+                Los datos personales del alumn@, de su madre/padre y/o sus representantes legales, se conservarán
+                mientras se mantenga la relación contractual y durante los plazos previstos en la normativa vigente en
+                cuanto al cumplimiento de obligaciones fiscales y mercantiles: 4 años: Arts. 66 y sig. Ley General
+                Tributaria (obligaciones tributarias); 6 años: Art. 30 Código de Comercio (libros de
+                contabilidad-documentación mercantil); 10 años: Art. 25 Ley de Prevención del Blanqueo de Capitales y
+                Financiación del Terrorismo (documentación de fiscal en el marco de un proceso penal).</p>
+
+            <p><strong>Decisiones:</strong><br>
+                CLUB DEPORTIVO DE HIPICA AZCORRA DE IURRETA no elabora perfiles de su alumnado. No se toman decisiones
+                automatizadas.</p>
+
+            <p><strong>Legitimación para el tratamiento de sus datos:</strong><br>
+                La base legal para el tratamiento de los datos personales, es la ejecución del contrato. Los datos
+                personales del alumn@, de su madre/padre y/o sus representantes legales, son necesarios para gestionar y
+                controlar la relación negocial. La omisión o la negativa a suministrar los datos solicitados,
+                imposibilitará que se cumpla con la/s finalidad/es mencionada/s.</p>
+            <p>La base legal para el tratamiento de sus datos con fines publicitarios-promocionales de las actividades
+                del Club, se funda en su consentimiento.</p>
+            <p>La base legal para el tratamiento de imagen del alum@ y su publicación en nuestra web, así como en
+                folletos o cualquier otro soporte físico o audiovisual con objeto de publicidad corporativa y/o
+                vinculada con el ámbito exclusivo de actividad del club, se funda en el consentimiento.</p>
+
+            <p><strong>Destinatarios de cesiones o transferencias:</strong><br>
+                CLUB DEPORTIVO DE HIPICA AZCORRA DE IURRETA No comunicará sus datos a terceros, salvo obligación legal.
+                Sus datos podrán ser comunicados: a) A las Administraciones Públicas Competentes, en su caso a Bancos/
+                Cajas de Ahorro, and a todas aquellas entidades que la legislación vigente nos exija; b) A entidades
+                sanitarias, en el caso de que el alumno participante se encuentre en situación de necesitar
+                tratamiento-intervención médica.</p>
+
+            <p><strong>Ejercicio de Derechos:</strong><br>
+                El/la interesad@ podrá dirigir en cualquier momento una comunicación por escrito a la dirección de
+                correo electrónico a hipicazelaialai@gmail.com o al domicilio arriba mencionado, donde consten
+                claramente sus datos de contacto y petición detallada, adjuntando en ambos casos fotocopia de su DNI u
+                otro documento identificativo equivalente, para solicitar el ejercicio de cualquiera de estos derechos:
+                Derecho a solicitar el acceso, rectificación, supresión, limitación del tratamiento, oposición y
+                portabilidad de los datos.</p>
+
+            <button onclick="cerrarModalRGPD()" style="margin-top:20px; background-color:#7f8c8d;">Cerrar /
+                Itxi</button>
+        </div>
+    </div>
+
+    <div id="modalFirma" class="modal">
+        <div class="modal-content" style="width: 600px; max-width: 95%;">
+            <span class="close" onclick="cerrarModalFirma()">&times;</span>
+            <h3 style="margin-top: 0; color: #4a3728;">Dibuje su firma / Sinatu hemen</h3>
+            <div
+                style="border: 2px dashed #ccc; background: #f9f9f9; border-radius: 4px; position: relative; margin-top: 15px;">
+                <canvas id="signatureCanvas" width="600" height="300"
+                    style="display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none;"></canvas>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="button" onclick="clearSignature()"
+                    style="background: #7f8c8d; margin: 0;">Limpiar</button>
+                <button type="button" onclick="aceptarFirma()" style="background: #27ae60; margin: 0;">Aceptar</button>
+                <button type="button" onclick="cerrarModalFirma()"
+                    style="background: #e74c3c; margin: 0;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data-manager.js?v=1.5"></script>
+    <script>
+        const form = document.getElementById('alumnoForm');
+        const tabla = document.getElementById('tablaAlumnos').getElementsByTagName('tbody')[0];
+        const submitBtn = document.getElementById('submitBtn');
+        const alumnoIdInput = document.getElementById('alumnoId');
+        const fechaNacimientoInput = document.getElementById('fechaNacimiento');
+        const tutorSection = document.getElementById('tutorSection');
+        const domiciliacionSection = document.getElementById('domiciliacionSection');
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+        let lastPos = { x: 0, y: 0 };
+
+        // Signature logic
+        function getMousePos(canvasDom, touchOrMouseEvent) {
+            var rect = canvasDom.getBoundingClientRect();
+            var x, y;
+            if (touchOrMouseEvent.touches && touchOrMouseEvent.touches.length > 0) {
+                x = touchOrMouseEvent.touches[0].clientX - rect.left;
+                y = touchOrMouseEvent.touches[0].clientY - rect.top;
+            } else {
+                x = touchOrMouseEvent.clientX - rect.left;
+                y = touchOrMouseEvent.clientY - rect.top;
+            }
+            // Scale if needed (for CSS scaling)
+            const scaleX = canvasDom.width / rect.width;
+            const scaleY = canvasDom.height / rect.height;
+            return { x: x * scaleX, y: y * scaleY };
+        }
+
+        canvas.addEventListener("mousedown", function (e) {
+            drawing = true;
+            lastPos = getMousePos(canvas, e);
+            ctx.beginPath();
+            ctx.moveTo(lastPos.x, lastPos.y);
+        }, false);
+
+        canvas.addEventListener("mouseup", function (e) {
+            drawing = false;
+        }, false);
+
+        canvas.addEventListener("mousemove", function (e) {
+            if (drawing) {
+                const mousePos = getMousePos(canvas, e);
+                ctx.lineTo(mousePos.x, mousePos.y);
+                ctx.stroke();
+                lastPos = mousePos;
+            }
+        }, false);
+
+        // Touch support
+        canvas.addEventListener("touchstart", function (e) {
+            if (e.target === canvas) e.preventDefault();
+            const pos = getMousePos(canvas, e);
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent("mousedown", {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }, { passive: false });
+
+        canvas.addEventListener("touchend", function (e) {
+            const mouseEvent = new MouseEvent("mouseup", {});
+            canvas.dispatchEvent(mouseEvent);
+        }, false);
+
+        canvas.addEventListener("touchmove", function (e) {
+            if (e.target === canvas) e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent("mousemove", {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }, { passive: false });
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+        }
+
+        function abrirModalFirma() {
+            document.getElementById('modalFirma').style.display = 'block';
+            document.body.style.overflow = 'hidden'; // Bloquear scroll
+            // Redimensionar canvas si es necesario o limpiar para nueva firma
+            clearSignature();
+            // Si ya había una firma, podríamos cargarla, pero el usuario suele querer firmar de nuevo
+            const currentData = document.getElementById('signatureData').value;
+            if (currentData) {
+                const img = new Image();
+                img.onload = function () { ctx.drawImage(img, 0, 0); };
+                img.src = currentData;
+            }
+        }
+
+        function cerrarModalFirma() {
+            document.getElementById('modalFirma').style.display = 'none';
+            document.body.style.overflow = 'auto'; // Habilitar scroll
+        }
+
+        function aceptarFirma() {
+            const isCanvasEmpty = ctx.getImageData(0, 0, canvas.width, canvas.height).data.every(p => p === 0);
+            const signatureDataInput = document.getElementById('signatureData');
+            const signaturePreview = document.getElementById('signaturePreview');
+            const signaturePlaceholder = document.getElementById('signaturePlaceholder');
+
+            if (!isCanvasEmpty) {
+                const dataUrl = canvas.toDataURL();
+                signatureDataInput.value = dataUrl;
+                signaturePreview.src = dataUrl;
+                signaturePreview.style.display = 'block';
+                signaturePlaceholder.style.display = 'none';
+            } else {
+                signatureDataInput.value = '';
+                signaturePreview.style.display = 'none';
+                signaturePlaceholder.style.display = 'block';
+            }
+            cerrarModalFirma();
+        }
+
+        function calcularEdad(fecha) {
+            if (!fecha) return 0;
+            const hoy = new Date();
+            const cumple = new Date(fecha);
+            let edad = hoy.getFullYear() - cumple.getFullYear();
+            const m = hoy.getMonth() - cumple.getMonth();
+            if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) edad--;
+            return edad;
+        }
+
+        function toggleTutorSection() {
+            const edad = calcularEdad(fechaNacimientoInput.value);
+            tutorSection.style.display = (edad > 0 && edad < 18) ? 'block' : 'none';
+        }
+
+        fechaNacimientoInput.addEventListener('change', toggleTutorSection);
+
+        document.querySelectorAll('input[name="formaPago"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                domiciliacionSection.style.display = (e.target.value === 'Domiciliacion') ? 'block' : 'none';
+            });
+        });
+
+        function abrirModalRGPD() { document.getElementById('modalRGPD').style.display = 'block'; }
+        function cerrarModalRGPD() { document.getElementById('modalRGPD').style.display = 'none'; }
+
+        async function poblarNiveles() {
+            const selectNivel = document.getElementById('nivel');
+            const valorActual = selectNivel.value;
+            let niveles = await dataManager.get('nivelesEscuela') || [];
+            selectNivel.innerHTML = '<option value="">-- Selecciona Nivel --</option>' + niveles.map(n => `<option value="${n.nombre}">${n.nombre}</option>`).join('');
+            if (valorActual) selectNivel.value = valorActual;
+        }
+
+        async function mostrarAlumnos() {
+            const searchInput = document.getElementById('buscadorAlumno')?.value || '';
+            const normalizar = (texto) => (texto || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const filtro = normalizar(searchInput);
+
+            const [alumnos, pagos, asistencia] = await Promise.all([
+                dataManager.get('alumnosEscuela'),
+                dataManager.get('pagosAlumnosEscuela'),
+                dataManager.get('attendanceEscuela')
+            ]);
+
+            tabla.innerHTML = '';
+            const alumnosFiltrados = (alumnos || []).filter(a =>
+                normalizar(a.dni).includes(filtro) ||
+                normalizar(a.nombre).includes(filtro) ||
+                normalizar(a.apellido).includes(filtro) ||
+                normalizar(a.telefono).includes(filtro) ||
+                normalizar(a.nivel).includes(filtro)
+            );
+
+            alumnosFiltrados.forEach(a => {
+                const nombreCompleto = `${a.nombre} ${a.apellido}`;
+                const misPagos = (pagos || []).filter(p => p.alumnoId === a.id).sort((x, y) => new Date(y.fechaCompra) - new Date(x.fechaCompra));
+                const ultimoProducto = misPagos.length > 0 ? misPagos[0].productoNombre : '---';
+
+                let alCorrienteHtml = '⚪';
+                const mesActual = new Date().getMonth();
+                const anioActual = new Date().getFullYear();
+
+                const tieneBonoActivo = misPagos.some(p => p.tipo === 'Bono' && (p.totalClases - (p.clasesUsadas || 0)) > 0);
+                const haPagadoEsteMes = misPagos.some(p => (p.tipo === 'Clase Suelta' || p.tipo === 'Otro') && new Date(p.fechaCompra + 'T12:00:00').getMonth() === mesActual && new Date(p.fechaCompra + 'T12:00:00').getFullYear() === anioActual);
+
+                if (tieneBonoActivo || haPagadoEsteMes) alCorrienteHtml = '✅';
+                else if (misPagos.length > 0) alCorrienteHtml = '❌';
+
+                const fila = tabla.insertRow();
+                fila.innerHTML = `
+                    <td>${a.nombre}</td><td>${a.apellido}</td>
+                    <td>${a.nivel || '-'}</td>
+                    <td>${ultimoProducto}</td>
+                    <td style="text-align:center;">${alCorrienteHtml}</td>
+                    <td style="text-align:center;">${a.estado || 'Activo'}</td>
+                    <td class="actions-cell">
+                        <button class="actions-btn btn-view" onclick="verFicha('${a.id}')">Ficha</button>
+                        <button class="actions-btn btn-products" onclick="abrirModalProductos('${a.id}')">Productos</button>
+                        <button class="actions-btn btn-seguimiento" onclick="verSeguimiento('${a.id}')">Seguimiento</button>
+                        <button class="actions-btn btn-history" onclick="verHistorial('${a.id}')">Compras</button>
+                        <button class="actions-btn btn-edit" onclick="cargarAlumnoParaEditar('${a.id}')">Editar</button>
+                        <button class="actions-btn btn-delete" onclick="eliminarAlumno('${a.id}')">X</button>
+                    </td>
+                `;
+            });
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const id = alumnoIdInput.value;
+            const formaPago = document.querySelector('input[name="formaPago"]:checked').value;
+
+            // Save signature data from hidden input
+            const signatureData = document.getElementById('signatureData').value;
+
+            const alumnoData = {
+                id: id ? id : Date.now(),
+                dni: document.getElementById('dni').value.trim(),
+                fechaNacimiento: document.getElementById('fechaNacimiento').value,
+                nombre: document.getElementById('nombre').value.trim(),
+                apellido: document.getElementById('apellido').value.trim(),
+                direccion: document.getElementById('direccion').value.trim(),
+                cp: document.getElementById('cp').value.trim(),
+                poblacion: document.getElementById('poblacion').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                telefono: document.getElementById('telefono').value.trim(),
+                telefono2: document.getElementById('telefono2').value.trim(),
+                licencia: document.getElementById('licencia').value.trim(),
+                galopes: document.getElementById('galopes').value.trim(),
+                nivel: document.getElementById('nivel').value,
+                estado: document.getElementById('estado').value,
+                notaMedica: document.getElementById('notaMedica').value.trim(),
+                formaPago: formaPago,
+                aceptoRGPD: document.getElementById('aceptoRGPD').checked,
+                aceptoPublicidad: document.getElementById('aceptoPublicidad').checked,
+                aceptoImagen: document.getElementById('aceptoImagen').checked,
+                aceptoNormativa: document.getElementById('aceptoNormativa').checked,
+                fechaFirma: document.getElementById('fechaFirma').value,
+                signature: signatureData,
+                // Tutor
+                tutorDni: document.getElementById('tutorDni').value.trim(),
+                tutorNombre: document.getElementById('tutorNombre').value.trim(),
+                tutorApellido: document.getElementById('tutorApellido').value.trim(),
+                tutorDireccion: document.getElementById('tutorDireccion').value.trim(),
+                tutorCP: document.getElementById('tutorCP').value.trim(),
+                tutorPoblacion: document.getElementById('tutorPoblacion').value.trim(),
+                tutorEmail: document.getElementById('tutorEmail').value.trim(),
+                tutorTelefono: document.getElementById('tutorTelefono').value.trim(),
+                tutorTelefono2: document.getElementById('tutorTelefono2').value.trim(),
+                // Banco
+                titularCuenta: document.getElementById('titularCuenta').value.trim(),
+                iban: document.getElementById('iban').value.trim(),
+                entidad: document.getElementById('entidad').value.trim(),
+                sucursal: document.getElementById('sucursal').value.trim(),
+                dc: document.getElementById('dc').value.trim(),
+                cuenta: document.getElementById('cuenta').value.trim()
+            };
+
+            if (id) {
+                await dataManager.update('alumnosEscuela', id, alumnoData);
+                alert("¡Alumno actualizado!");
+            } else {
+                await dataManager.add('alumnosEscuela', alumnoData);
+                alert("¡Alumno registrado!");
+            }
+
+            restablecerFormulario();
+            mostrarAlumnos();
+        });
+
+        function restablecerFormulario() {
+            form.reset();
+            alumnoIdInput.value = '';
+            submitBtn.textContent = 'Registrar Alumno / Ikaslea Erregistratu';
+            toggleTutorSection();
+            domiciliacionSection.style.display = 'none';
+            document.getElementById('fechaFirma').valueAsDate = new Date();
+            document.getElementById('signatureData').value = '';
+            document.getElementById('signaturePreview').style.display = 'none';
+            document.getElementById('signaturePlaceholder').style.display = 'block';
+            clearSignature();
+        }
+
+        async function cargarAlumnoParaEditar(id) {
+            const alumnos = await dataManager.get('alumnosEscuela');
+            const a = alumnos.find(item => item.id == id);
+            if (a) {
+                alumnoIdInput.value = a.id;
+                document.getElementById('dni').value = a.dni || '';
+                document.getElementById('fechaNacimiento').value = a.fechaNacimiento || '';
+                document.getElementById('nombre').value = a.nombre || '';
+                document.getElementById('apellido').value = a.apellido || '';
+                document.getElementById('direccion').value = a.direccion || '';
+                document.getElementById('cp').value = a.cp || '';
+                document.getElementById('poblacion').value = a.poblacion || '';
+                document.getElementById('email').value = a.email || '';
+                document.getElementById('telefono').value = a.telefono || '';
+                document.getElementById('telefono2').value = a.telefono2 || '';
+                document.getElementById('licencia').value = a.licencia || '';
+                document.getElementById('galopes').value = a.galopes || '';
+                document.getElementById('nivel').value = a.nivel || '';
+                document.getElementById('estado').value = a.estado || 'Activo';
+                document.getElementById('notaMedica').value = a.notaMedica || '';
+
+                document.getElementById('aceptoRGPD').checked = a.aceptoRGPD || false;
+                document.getElementById('aceptoPublicidad').checked = a.aceptoPublicidad || false;
+                document.getElementById('aceptoImagen').checked = a.aceptoImagen || false;
+                document.getElementById('aceptoNormativa').checked = a.aceptoNormativa || false;
+                document.getElementById('fechaFirma').value = a.fechaFirma || '';
+
+                const signaturePreview = document.getElementById('signaturePreview');
+                const signaturePlaceholder = document.getElementById('signaturePlaceholder');
+                const signatureDataInput = document.getElementById('signatureData');
+
+                if (a.signature) {
+                    signatureDataInput.value = a.signature;
+                    signaturePreview.src = a.signature;
+                    signaturePreview.style.display = 'block';
+                    signaturePlaceholder.style.display = 'none';
+                    // También dibujamos en el canvas del modal por si quiere editarla
+                    var img = new Image();
+                    img.onload = function () { ctx.drawImage(img, 0, 0); };
+                    img.src = a.signature;
+                } else {
+                    signatureDataInput.value = '';
+                    signaturePreview.style.display = 'none';
+                    signaturePlaceholder.style.display = 'block';
+                    clearSignature();
+                }
+
+                document.getElementById('tutorDni').value = a.tutorDni || '';
+                document.getElementById('tutorNombre').value = a.tutorNombre || '';
+                document.getElementById('tutorApellido').value = a.tutorApellido || '';
+                document.getElementById('tutorDireccion').value = a.tutorDireccion || '';
+                document.getElementById('tutorCP').value = a.tutorCP || '';
+                document.getElementById('tutorPoblacion').value = a.tutorPoblacion || '';
+                document.getElementById('tutorEmail').value = a.tutorEmail || '';
+                document.getElementById('tutorTelefono').value = a.tutorTelefono || '';
+                document.getElementById('tutorTelefono2').value = a.tutorTelefono2 || '';
+
+                if (a.formaPago) {
+                    const radio = document.querySelector(`input[name="formaPago"][value="${a.formaPago}"]`);
+                    if (radio) {
+                        radio.checked = true;
+                        radio.dispatchEvent(new Event('change'));
+                    }
+                }
+
+                document.getElementById('titularCuenta').value = a.titularCuenta || '';
+                document.getElementById('iban').value = a.iban || '';
+                document.getElementById('entidad').value = a.entidad || '';
+                document.getElementById('sucursal').value = a.sucursal || '';
+                document.getElementById('dc').value = a.dc || '';
+                document.getElementById('cuenta').value = a.cuenta || '';
+
+                toggleTutorSection();
+                submitBtn.textContent = 'Actualizar Alumno';
+                window.scrollTo({ top: form.offsetTop - 50, behavior: 'smooth' });
+            }
+        }
+
+        async function eliminarAlumno(id) {
+            if (confirm('¿Borrar alumno?')) {
+                await dataManager.delete('alumnosEscuela', id);
+                mostrarAlumnos();
+            }
+        }
+
+        async function verFicha(id) {
+            const alumnos = await dataManager.get('alumnosEscuela');
+            const a = alumnos.find(item => item.id == id);
+            if (a) {
+                const edad = calcularEdad(a.fechaNacimiento);
+                document.getElementById('fichaDetalles').innerHTML = `
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align:left;">
+                        <p><strong>DNI:</strong> ${a.dni || '-'}</p>
+                        <p><strong>Fecha Nac.:</strong> ${a.fechaNacimiento || '-'}</p>
+                        <p><strong>Nombre:</strong> ${a.nombre || '-'}</p>
+                        <p><strong>Apellido:</strong> ${a.apellido || '-'}</p>
+                        <p><strong>Dirección:</strong> ${a.direccion || '-'}</p>
+                        <p><strong>Población:</strong> ${a.poblacion || '-'} (${a.cp || '-'})</p>
+                        <p><strong>Teléfono:</strong> ${a.telefono || '-'}</p>
+                        <p><strong>Teléfono 2:</strong> ${a.telefono2 || '-'}</p>
+                        <p><strong>Licencia:</strong> ${a.licencia || '-'}</p>
+                        <p><strong>Galopes:</strong> ${a.galopes || '-'}</p>
+                        <p><strong>Nivel:</strong> ${a.nivel || '-'}</p>
+                        <p><strong>Forma Pago:</strong> ${a.formaPago || '-'}</p>
+                    </div>
+                    ${edad < 18 ? `
+                    <div style="border-top:1px solid #eee; margin-top:10px; padding-top:10px; text-align:left;">
+                        <strong>Tutor:</strong> ${a.tutorNombre} ${a.tutorApellido} (${a.tutorDni})<br>
+                        <strong>Tel:</strong> ${a.tutorTelefono} / ${a.tutorTelefono2}<br>
+                        <strong>Email:</strong> ${a.tutorEmail}
+                    </div>` : ''}
+                    ${a.formaPago === 'Domiciliacion' ? `
+                    <div style="border-top:1px solid #eee; margin-top:10px; padding-top:10px; text-align:left;">
+                        <strong>Banco:</strong> ${a.titularCuenta}<br>
+                        <strong>IBAN:</strong> ${a.iban} ${a.entidad} ${a.sucursal} ${a.dc} ${a.cuenta}
+                    </div>` : ''}
+                    <div style="border-top:1px solid #eee; margin-top:10px; padding-top:10px; text-align:left; font-size: 0.9em;">
+                        <strong>Consentimientos:</strong><br>
+                        RGPD: ${a.aceptoRGPD ? '✅' : '❌'}<br>
+                        Publicidad: ${a.aceptoPublicidad ? '✅' : '❌'}<br>
+                        Imagen: ${a.aceptoImagen ? '✅' : '❌'}<br>
+                        Normativa/Riesgos: ${a.aceptoNormativa ? '✅' : '❌'} (${a.fechaFirma || '-'})
+                    </div>
+                    ${a.signature ? `
+                    <div style="margin-top:10px; text-align:center;">
+                        <strong>Firma:</strong><br>
+                        <img src="${a.signature}" style="border:1px solid #ddd; background:#fff; max-width:100%; height:auto;">
+                    </div>` : ''}
+                `;
+                document.getElementById('modalFicha').style.display = 'block';
+            }
+        }
+
+        function cerrarFicha() { document.getElementById('modalFicha').style.display = 'none'; }
+
+        async function verHistorial(id) {
+            const pagos = await dataManager.get('pagosAlumnosEscuela') || [];
+            const misPagos = pagos.filter(p => p.alumnoId == id).sort((x, y) => new Date(y.fechaCompra) - new Date(x.fechaCompra));
+            let html = misPagos.length === 0 ? '<p>No hay compras registradas.</p>' :
+                `<table><thead><tr><th>Producto</th><th>Precio</th><th>Fecha</th></tr></thead><tbody>` +
+                misPagos.map(p => `<tr><td>${p.productoNombre}</td><td>${p.productoPrecio} €</td><td>${new Date(p.fechaCompra + 'T12:00:00').toLocaleDateString()}</td></tr>`).join('') +
+                `</tbody></table>`;
+            document.getElementById('historialDetalles').innerHTML = html;
+            document.getElementById('modalHistorial').style.display = 'block';
+        }
+
+        function cerrarHistorial() { document.getElementById('modalHistorial').style.display = 'none'; }
+
+        async function verSeguimiento(id) {
+            const asistencia = await dataManager.get('attendanceEscuela') || [];
+            const misAsistencias = asistencia.filter(att => att.alumnoId == id).sort((x, y) => new Date(y.fechaClase) - new Date(x.fechaClase));
+            let html = misAsistencias.length === 0 ? '<p>No hay registro de asistencia.</p>' :
+                `<table><thead><tr><th>Fecha</th><th>Clase</th><th>Caballo</th><th>Asistió</th></tr></thead><tbody>` +
+                misAsistencias.map(att => `<tr><td>${new Date(att.fechaClase + 'T12:00:00').toLocaleDateString()}</td><td>${att.claseId}</td><td>${att.caballo || '-'}</td><td>${att.asistio ? '✅' : '❌'}</td></tr>`).join('') +
+                `</tbody></table>`;
+            document.getElementById('seguimientoDetalles').innerHTML = html;
+            document.getElementById('modalSeguimiento').style.display = 'block';
+        }
+
+        function cerrarSeguimiento() { document.getElementById('modalSeguimiento').style.display = 'none'; }
+
+        async function abrirModalProductos(alumnoId) {
+            const alumnos = await dataManager.get('alumnosEscuela') || [];
+            const alumno = alumnos.find(a => a.id == alumnoId);
+            document.getElementById('nombreAlumnoProductos').textContent = `${alumno.nombre} ${alumno.apellido}`;
+            document.getElementById('productoAlumnoId').value = alumnoId;
+            document.getElementById('modalProductos').dataset.nivelAlumno = alumno.nivel || '';
+            document.getElementById('categoriaProductoSelect').value = '';
+            document.getElementById('tablaProductosDisponibles').style.display = 'none';
+            await mostrarProductosDeAlumno(alumnoId);
+            document.getElementById('modalProductos').style.display = 'block';
+        }
+
+        document.getElementById('categoriaProductoSelect').onchange = async (e) => {
+            const cat = e.target.value;
+            if (!cat) return;
+            const tablaProd = document.getElementById('tablaProductosDisponibles');
+            const nivelAlumno = document.getElementById('modalProductos').dataset.nivelAlumno;
+            tablaProd.style.display = 'block';
+            let prods = [];
+            let tipo = '';
+            if (cat === 'bonos') { prods = await dataManager.get('bonosEscuela'); tipo = 'Bono'; }
+            else if (cat === 'clases') {
+                prods = await dataManager.get('clasesSueltasEscuela');
+                tipo = 'Clase Suelta';
+                if (nivelAlumno) {
+                    prods = prods.filter(p => !p.nivel || p.nivel === nivelAlumno);
+                }
+            }
+            else if (cat === 'cursos') { prods = await dataManager.get('cursosEscuela'); tipo = 'Curso'; }
+            else if (cat === 'otros') { prods = await dataManager.get('otrosServiciosEscuela'); tipo = 'Otro'; }
+            else if (cat === 'mensuales') { prods = await dataManager.get('otrosServiciosMensualesEscuela'); tipo = 'Mensual'; }
+
+            tablaProd.innerHTML = `<table><thead><tr><th>Nombre</th><th>Precio</th><th></th></tr></thead><tbody>` +
+                prods.map(p => `<tr><td>${p.nombre} ${p.nivel ? `(${p.nivel})` : ''}</td><td>${p.precio}€</td><td><button onclick="addProductoToAlumno(this)" data-id="${p.id}" data-nombre="${p.nombre}" data-precio="${p.precio}" data-tipo="${tipo}" data-clases="${p.numClases || 0}" data-duracion="${p.duracion || 0}">Añadir</button></td></tr>`).join('') +
+                `</tbody></table>`;
+        };
+
+        async function addProductoToAlumno(btn) {
+            const alumnoId = parseInt(document.getElementById('productoAlumnoId').value);
+            const d = btn.dataset;
+            const nuevoPago = {
+                id: Date.now(), alumnoId, productoId: parseInt(d.id), productoNombre: d.nombre, productoPrecio: d.precio,
+                fechaCompra: new Date().toISOString().split('T')[0], tipo: d.tipo,
+                totalClases: parseInt(d.clases), clasesUsadas: 0, duracion: parseInt(d.duracion)
+            };
+            let pagos = await dataManager.get('pagosAlumnosEscuela') || [];
+            pagos.push(nuevoPago);
+            await dataManager.set('pagosAlumnosEscuela', pagos);
+            await mostrarProductosDeAlumno(alumnoId);
+            mostrarAlumnos();
+        }
+
+        async function mostrarProductosDeAlumno(alumnoId) {
+            const pagos = await dataManager.get('pagosAlumnosEscuela') || [];
+            const misPagos = pagos.filter(p => p.alumnoId == alumnoId).sort((x, y) => new Date(y.fechaCompra) - new Date(x.fechaCompra));
+            document.getElementById('productosAlumnoDetalles').innerHTML = misPagos.length === 0 ? '<p>Sin productos.</p>' :
+                `<table><thead><tr><th>Producto</th><th>Fecha</th><th></th></tr></thead><tbody>` +
+                misPagos.map(p => `<tr><td>${p.productoNombre}</td><td>${new Date(p.fechaCompra + 'T12:00:00').toLocaleDateString()}</td><td><button class="btn-delete" onclick="eliminarPago(${p.id}, ${alumnoId})">X</button></td></tr>`).join('') +
+                `</tbody></table>`;
+        }
+
+        async function eliminarPago(id, alumnoId) {
+            if (confirm('¿Eliminar compra?')) {
+                let pagos = await dataManager.get('pagosAlumnosEscuela') || [];
+                await dataManager.set('pagosAlumnosEscuela', pagos.filter(p => p.id != id));
+                await mostrarProductosDeAlumno(alumnoId);
+                mostrarAlumnos();
+            }
+        }
+
+        function cerrarModalProductos() { document.getElementById('modalProductos').style.display = 'none'; }
+
+        window.onload = async function () {
+            await dataManager.initPromise;
+            await poblarNiveles();
+            await mostrarAlumnos();
+            document.getElementById('fechaFirma').valueAsDate = new Date();
+            dataManager.onSnapshot('alumnosEscuela', mostrarAlumnos);
+            dataManager.onSnapshot('pagosAlumnosEscuela', mostrarAlumnos);
+            dataManager.onSnapshot('attendanceEscuela', mostrarAlumnos);
+        };
+    </script>
+</body>
+
+</html>
